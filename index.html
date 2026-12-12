@@ -1,0 +1,1326 @@
+<title>Time Value of Money Companion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a private-bank "vault" hero with a live guilloché engraving, then a sticky ledger-tab nav that switches between study rooms. */
+:root{
+  --paper:#F2F5F3; --card:#FFFFFF; --ink:#10231C; --muted:#56685F; --line:#D2DCD6; --soft:#E6EEEA;
+  --vault:#0E3A2D; --vault-2:#0A2C22; --on-vault:#EEF4F0; --on-vault-muted:#A9C2B6;
+  --brass:#A9741F; --brass-ink:#7A520F; --brass-soft:#F3E7CF;
+  --ok:#2C7A4B; --ok-soft:#DDF0E3; --warn:#A8690F; --warn-soft:#F8EBCF; --bad:#B23A3A; --bad-soft:#F7DEDC; --info:#2D5F86; --info-soft:#DDE9F3;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0B1411; --card:#111D19; --ink:#E4EDE8; --muted:#93A69D; --line:#22352D; --soft:#16251F;
+  --vault:#0B3226; --vault-2:#07241B; --on-vault:#EEF4F0; --on-vault-muted:#A0BBAE;
+  --brass:#D9A84E; --brass-ink:#E8C27A; --brass-soft:#2E2512;
+  --ok:#5BBF83; --ok-soft:#14301F; --warn:#E0A64A; --warn-soft:#33270F; --bad:#EE7B73; --bad-soft:#3A1816; --info:#7DB2DC; --info-soft:#132838;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0B1411; --card:#111D19; --ink:#E4EDE8; --muted:#93A69D; --line:#22352D; --soft:#16251F;
+  --vault:#0B3226; --vault-2:#07241B; --on-vault:#EEF4F0; --on-vault-muted:#A0BBAE;
+  --brass:#D9A84E; --brass-ink:#E8C27A; --brass-soft:#2E2512;
+  --ok:#5BBF83; --ok-soft:#14301F; --warn:#E0A64A; --warn-soft:#33270F; --bad:#EE7B73; --bad-soft:#3A1816; --info:#7DB2DC; --info-soft:#132838;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--vault-2)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:4px}
+a{color:var(--brass-ink)}
+
+/* HERO */
+.hero{background:radial-gradient(120% 140% at 85% 10%,var(--vault) 0%,var(--vault-2) 70%);color:var(--on-vault);position:relative;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero .wrap{position:relative;padding-block:44px 34px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.hero .eyebrow{color:#E2B762}
+.book{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5.2vw,58px);letter-spacing:-.02em;line-height:1.02;margin-top:10px}
+.book span{display:block;color:#E2B762;font-weight:500}
+.chap{display:flex;gap:14px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.chap .n{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1;color:var(--vault-2);background:#E2B762;width:64px;height:64px;display:grid;place-items:center;border-radius:50%}
+.chap h2{font-size:22px;font-weight:700}
+.chap p{color:var(--on-vault-muted);font-size:14px}
+.hero-card{background:rgba(5,25,18,.55);border:1px solid rgba(226,183,98,.35);border-radius:14px;padding:18px;backdrop-filter:blur(6px)}
+.hero-card .row{display:flex;align-items:center;gap:16px}
+.ring{width:84px;height:84px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:rgba(255,255,255,.12)}
+.ring .fg{stroke:#E2B762;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring text{fill:var(--on-vault);font-family:var(--f-mono);font-size:18px}
+.hero-card small{color:var(--on-vault-muted);display:block}
+.hero-card .k{font-family:var(--f-display);font-size:18px;font-weight:700}
+.ai-pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--on-vault)}
+.dot{width:8px;height:8px;border-radius:50%;background:#E2B762}
+.dot.on{background:#6FD39A;box-shadow:0 0 0 4px rgba(111,211,154,.2)}
+.dot.off{background:#C9A4A0}
+.targets{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.targets span{font-size:12.5px;border:1px solid rgba(226,183,98,.4);color:var(--on-vault);padding:4px 10px;border-radius:99px}
+
+/* NAV */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--vault-2);border-bottom:1px solid rgba(226,183,98,.25)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:0}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--on-vault-muted);font-size:14px;font-weight:500;padding:13px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--on-vault)}
+.nav a[aria-current="page"]{color:#fff;border-bottom-color:#E2B762}
+.nav a .t{font-family:var(--f-mono);font-size:11px;color:#E2B762;margin-right:6px}
+
+main .wrap{padding-block:34px 70px}
+.view{display:grid;gap:26px}
+.vhead{display:grid;gap:8px;max-width:760px}
+.vhead h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.015em}
+.vhead p{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--brass)}
+.btn.primary{background:var(--vault);color:var(--on-vault);border-color:var(--vault)}
+.btn.primary:hover{background:var(--vault-2)}
+.btn.brass{background:var(--brass);color:#fff;border-color:var(--brass)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--brass);color:var(--brass-ink)}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:5px;background:var(--soft);color:var(--muted)}
+
+/* OVERVIEW */
+.dims{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.dim{padding:22px 20px;border-right:1px solid var(--line);display:grid;gap:10px;align-content:start;text-decoration:none;color:inherit;position:relative}
+.dim:last-child{border-right:0}
+.dim:hover{background:var(--soft)}
+.dim .step{font-family:var(--f-mono);font-size:12px;color:var(--brass-ink)}
+.dim h3{font-size:20px}
+.dim ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.dim .bar{height:4px;background:var(--soft);border-radius:4px;overflow:hidden}
+.dim .bar i{display:block;height:100%;background:var(--brass);width:0;transition:width .5s}
+.flow-arrow{position:absolute;right:-11px;top:26px;width:20px;height:20px;background:var(--card);border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--brass-ink);z-index:1}
+.kyc-vs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.kyc-vs div{padding:18px}
+.kyc-vs div:first-child{background:var(--soft)}
+.kyc-vs div:last-child{background:var(--brass-soft)}
+.kyc-vs h4{font-size:16px;margin-bottom:6px}
+.quote{font-family:var(--f-display);font-size:clamp(20px,2.4vw,26px);font-weight:500;line-height:1.3;border-left:4px solid var(--brass);padding-left:18px}
+.quote small{display:block;font-family:var(--f-body);font-size:13px;color:var(--muted);margin-top:8px}
+
+/* LEARN */
+.learn{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);display:grid;gap:2px;font-size:13.5px;max-height:calc(100vh - 90px);overflow:auto}
+.toc a{text-decoration:none;color:var(--muted);padding:5px 10px;border-radius:6px;display:flex;gap:8px;align-items:baseline}
+.toc a:hover{background:var(--soft);color:var(--ink)}
+.toc a.d{color:var(--ink);font-weight:600;margin-top:8px}
+.toc a .ck{margin-left:auto;color:var(--ok);font-size:12px}
+.toc a .mono{font-size:11.5px;color:var(--brass-ink)}
+.sec{scroll-margin-top:80px;display:grid;gap:12px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.sec + .sec{padding-top:26px}
+.sec .h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.sec .h .mono{color:var(--brass-ink);font-size:13px}
+.sec h3{font-size:23px}
+.sec.dimhead h3{font-size:30px;font-weight:800}
+.prose{display:grid;gap:10px;max-width:72ch}
+.prose ul,.prose ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.formula{font-family:var(--f-mono);background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:10px 14px;display:inline-block;font-size:14px}
+.callout{background:var(--brass-soft);border-radius:8px;padding:12px 14px;font-size:14.5px}
+.illus{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card);display:grid;gap:6px;font-size:14.5px}
+.illus b.t{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brass-ink)}
+.sec-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.done-btn[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600;font-size:13px}
+tr:last-child td{border-bottom:0}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+
+/* REPORT CARD */
+.rc{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.form{display:grid;gap:12px}
+.field{display:grid;gap:4px}
+.field label{font-size:13px;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:8px 10px;font-family:var(--f-mono);font-size:14px;width:100%}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 20px;background:var(--soft);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sheet-head h3{font-size:20px}
+.gpa{display:flex;gap:6px}
+.gpa span{font-family:var(--f-mono);font-size:12px;padding:3px 8px;border-radius:5px}
+.subj{display:grid;grid-template-columns:minmax(0,1.3fr) 120px minmax(0,1fr) 120px;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);align-items:center}
+.subj:last-child{border-bottom:0}
+.subj h4{font-size:16px}
+.subj .what{font-size:12.5px;color:var(--muted)}
+.subj .val{font-family:var(--f-mono);font-size:20px;font-weight:500}
+.subj .rng{font-size:12.5px;color:var(--muted)}
+.gauge{height:6px;border-radius:6px;background:var(--soft);position:relative;margin-top:6px;overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.grade{justify-self:start;font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.04em;padding:4px 10px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.g-ok{background:var(--ok-soft);color:var(--ok)}.g-warn{background:var(--warn-soft);color:var(--warn)}.g-bad{background:var(--bad-soft);color:var(--bad)}.g-info{background:var(--info-soft);color:var(--info)}
+.fill-ok{background:var(--ok)}.fill-warn{background:var(--warn)}.fill-bad{background:var(--bad)}
+.plan{display:grid;gap:10px;padding:18px 20px;border-top:1px solid var(--line)}
+.plan ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.surplus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--soft);border-radius:10px;padding:12px 14px}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat b{font-family:var(--f-mono);font-size:20px;font-weight:500}
+
+/* RECKONER */
+.heat{border-collapse:separate;border-spacing:2px;font-family:var(--f-mono);font-size:12.5px;width:auto}
+.heat th,.heat td{border:0;padding:6px 7px;text-align:center;border-radius:4px}
+.heat th{background:transparent;color:var(--muted);font-weight:500}
+.heat td{cursor:pointer;color:var(--ink)}
+.heat td.sel{outline:2px solid var(--ink);outline-offset:-1px;font-weight:700}
+.heat td.hl{box-shadow:inset 0 0 0 1px var(--brass)}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+
+/* MATRICES */
+.om{border-collapse:separate;border-spacing:3px;width:auto}
+.om th,.om td{border:0;border-radius:6px;text-align:center;padding:0}
+.om th{background:transparent;font-size:12.5px;color:var(--muted);padding:6px}
+.om td button{width:74px;height:58px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer;font-family:var(--f-display);font-size:18px;font-weight:700;position:relative}
+.om td button sub{font-family:var(--f-mono);font-size:11px;font-weight:400;color:var(--muted)}
+.om td button:hover,.om td button.sel{border-color:var(--brass);background:var(--brass-soft)}
+.om td button.diag{background:var(--soft)}
+.tpm{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr));gap:6px}
+.tpm .hd{font-size:12.5px;color:var(--muted);display:grid;place-items:center;text-align:center}
+.tpm button{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px 8px;cursor:pointer;display:grid;gap:2px;text-align:center}
+.tpm button b{font-family:var(--f-display);font-size:18px}
+.tpm button small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.tpm button.sel{border-color:var(--brass);background:var(--brass-soft)}
+.goal-list{display:grid;gap:8px}
+.goal{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:14px}
+.goal .o{font-family:var(--f-mono);font-size:12px;color:var(--brass-ink)}
+
+/* RISK */
+.risk-band{display:grid;grid-template-columns:24fr 24fr 24fr 48fr;border-radius:8px;overflow:hidden;font-size:12.5px;text-align:center}
+.risk-band div{padding:10px 4px;color:#fff}
+.slider{width:100%;accent-color:var(--brass)}
+
+/* PRACTICE */
+.mcq{display:grid;gap:10px}
+.mcq .q{font-weight:600}
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:14.5px}
+.opt .l{font-family:var(--f-mono);color:var(--muted)}
+.opt:hover:not(:disabled){border-color:var(--brass)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.expl{font-size:14px;color:var(--muted);border-left:3px solid var(--brass);padding-left:12px}
+.score-strip{display:flex;gap:4px;flex-wrap:wrap}
+.score-strip i{width:22px;height:8px;border-radius:3px;background:var(--soft)}
+.score-strip i.r{background:var(--ok)}.score-strip i.w{background:var(--bad)}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:10px;resize:vertical}
+
+/* TUTOR */
+.tutor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(72vh,720px);min-height:460px}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chat-head b{font-family:var(--f-display);font-size:17px}
+.log{overflow-y:auto;padding:16px;display:grid;gap:14px;align-content:start}
+.msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:14.8px;display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+.msg.me{justify-self:end;background:var(--vault);color:var(--on-vault);border-bottom-right-radius:3px}
+.msg.ai{justify-self:start;background:var(--soft);border-bottom-left-radius:3px}
+.msg.sys{justify-self:stretch;max-width:none;background:var(--brass-soft);font-size:14px}
+.msg ul,.msg ol{margin:0;padding-left:20px}
+.msg code{font-family:var(--f-mono);font-size:13px;background:rgba(127,127,127,.15);padding:1px 4px;border-radius:4px}
+.msg .src{font-size:12px;color:var(--muted)}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.composer textarea{min-height:44px;height:44px;flex:1}
+.side{display:grid;gap:14px}
+.side h4{font-size:15px;margin-bottom:8px}
+.mode{display:grid;gap:6px}
+.mode label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;cursor:pointer}
+.thinking{display:inline-flex;gap:4px}
+.thinking i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.25}50%{opacity:1}}
+.foot{border-top:1px solid var(--line);padding-block:22px;color:var(--muted);font-size:13px}
+.foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:14px;z-index:20}
+
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr}
+  .dims{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dim:nth-child(2){border-right:0}.dim:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .flow-arrow{display:none}
+  .learn,.rc,.rk,.tutor{grid-template-columns:1fr}
+  .toc{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .dims,.grid2,.grid3,.grid4,.kyc-vs,.surplus{grid-template-columns:1fr}
+  .dim{border-right:0;border-bottom:1px solid var(--line)}
+  .subj{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+  .subj .rngcol{grid-column:1/-1}
+  .toc{grid-template-columns:1fr}
+  .om td button{width:52px;height:46px;font-size:15px}
+  .tpm{grid-template-columns:64px repeat(3,minmax(0,1fr))}
+  .msg{max-width:96%}
+}
+</style>
+<style>
+/* Chapter 5 additions: asset map, deposit lab, bond lab, alternatives lab */
+.view > *,.grid2 > *{min-width:0}
+.grade.wrap{white-space:normal}
+.amap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.chart svg{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.chart text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.chart .pt{cursor:pointer}
+.chart .pt circle{stroke:var(--card);stroke-width:2}
+.chart .pt text{font-family:var(--f-body);font-size:10.5px;fill:var(--ink);pointer-events:none}
+.chart .pt.sel circle{stroke:var(--ink);stroke-width:2.5}
+.chart .pt.dim{opacity:.22}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.prof{display:grid;gap:10px}
+.prof dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+.prof dt{color:var(--muted)}
+.prof dd{margin:0;font-weight:500}
+.lev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--paper)}
+.seg button{flex:1 1 auto;border:0;background:transparent;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--vault);color:var(--on-vault)}
+.fitlist{display:grid;gap:6px}
+.fit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;background:var(--soft);font-size:14px}
+.fit small{display:block;color:var(--muted);font-size:12.5px}
+.sortable th{cursor:pointer;user-select:none;white-space:nowrap}
+.sortable th:hover{color:var(--brass-ink)}
+.sortable tr.hl td{background:var(--brass-soft)}
+.lvl{display:inline-block;font-family:var(--f-mono);font-size:11.5px;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.dl{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs .stat b{font-size:22px}
+.vs .stat.win{outline:2px solid var(--ok);outline-offset:-2px}
+.growth svg{width:100%;height:auto}
+.growth text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.po-filter{display:flex;gap:6px;flex-wrap:wrap}
+.po-filter button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+.po-filter button[aria-pressed="true"]{background:var(--vault);color:var(--on-vault);border-color:var(--vault)}
+tr[hidden]{display:none!important}
+.risks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.risk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.risk .mono{font-size:11px;color:var(--brass-ink)}
+.risk b{font-family:var(--f-display);font-size:15px}
+.risk p{font-size:13px;color:var(--muted)}
+.bl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.range{display:grid;gap:4px}
+.range label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.range label b{font-family:var(--f-mono);color:var(--ink);font-weight:500}
+.classes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cls{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:6px;align-content:start}
+.cls h4{font-size:15px}
+.cls .mono{font-size:11px;color:var(--brass-ink)}
+.cls ul{margin:0;padding-left:16px;font-size:13px;display:grid;gap:3px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.step{background:var(--card);padding:12px;border-right:1px solid var(--line);display:grid;gap:4px;align-content:start;cursor:pointer;text-align:left;border-top:0;border-bottom:0;border-left:0}
+.step:last-child{border-right:0}
+.step .mono{font-size:11px;color:var(--brass-ink)}
+.step b{font-family:var(--f-display);font-size:14px}
+.step.on{background:var(--brass-soft)}
+.wf{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:110px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:13.5px}
+.tr .bar{height:26px;border-radius:6px;background:var(--soft);position:relative;overflow:hidden}
+.tr .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;transition:width .3s}
+.tr .bar s{position:absolute;inset:0 0 0 auto;background:repeating-linear-gradient(45deg,var(--bad-soft) 0 6px,transparent 6px 12px);text-decoration:none}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.flow span{background:var(--soft);border-radius:6px;padding:5px 10px}
+.flow i{color:var(--brass-ink);font-style:normal}
+@media (max-width:980px){.amap,.dl,.bl{grid-template-columns:1fr}.risks{grid-template-columns:repeat(2,minmax(0,1fr))}.classes{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.step:nth-child(3){border-right:0}.step:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media (max-width:640px){.lev,.vs,.risks,.classes{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}.tr{grid-template-columns:80px minmax(0,1fr) 90px}}
+/* Chapter 2 additions: timeline, rate lab, TVM workbench, case studio, decision desk */
+.lc svg,.fun svg,.donuts svg{width:100%;height:auto;display:block}
+.lc text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.lc .ax{stroke:var(--line);stroke-width:1}
+.lc .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.lc path.ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.lc .lbl{font-family:var(--f-body);font-size:11.5px}
+.steps2{font-family:var(--f-mono);font-size:13px;background:var(--soft);border-radius:8px;padding:10px 12px;display:grid;gap:3px;overflow-x:auto}
+.steps2 b{font-weight:600;color:var(--ink)}
+.ed input,.ed select{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:5px 6px;font-family:var(--f-mono);font-size:12.5px;width:100%;min-width:52px}
+.ed td,.ed th{padding:5px 6px;vertical-align:middle}
+.ed td.n{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}
+.ed tr.in td{background:var(--ok-soft)}
+.ed tr.out td{opacity:.6}
+.ed tfoot td{font-weight:600;background:var(--soft)}
+.pane[hidden]{display:none!important}
+.bars{display:grid;gap:6px}
+.bars div{display:grid;grid-template-columns:120px minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:13px}
+.bars .t{height:20px;background:var(--soft);border-radius:6px;overflow:hidden;position:relative}
+.bars .t i{display:block;height:100%;border-radius:6px;transition:width .3s}
+.bars .t s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.bars .num{text-align:right}
+.verdict{font-family:var(--f-display);font-size:22px}
+@media (max-width:640px){.bars div{grid-template-columns:84px minmax(0,1fr) 70px}}
+.cmt{border-left:3px solid var(--info);background:var(--info-soft);border-radius:0 8px 8px 0;padding:10px 12px;font-size:14px;margin:10px 0}
+.cmt .h{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--info);margin-bottom:3px}
+.cmtlist{display:grid;gap:8px}
+.cmtlist .cmt{margin:0}
+.triad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.triad div{background:var(--soft);border-radius:10px;padding:12px;display:grid;gap:4px;font-size:13.5px}
+.triad b{font-family:var(--f-display);font-size:16px}
+.rpt{display:grid;gap:12px}
+#mcqs .mcq{align-content:start}
+.tl svg{width:100%;height:auto;display:block}
+.tl text{font-family:var(--f-mono);font-size:11.5px;fill:var(--muted)}
+.tl .big{font-family:var(--f-display);font-size:17px;fill:var(--ink)}
+.tl .ax{stroke:var(--line);stroke-width:2}
+.xl{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-family:var(--f-mono);font-size:13px;background:var(--paper)}
+.xl span{padding:8px 10px;background:var(--soft);color:var(--muted);font-style:italic;border-right:1px solid var(--line)}
+.xl code{padding:8px 10px;overflow-x:auto;white-space:nowrap;flex:1;min-width:0}
+.tvres{display:grid;gap:2px}
+.tvres small{color:var(--muted);font-size:12.5px}
+.tvres b{font-family:var(--f-mono);font-size:30px;font-weight:500;line-height:1.15;overflow-wrap:anywhere}
+.field input:disabled{opacity:.55;background:var(--soft)}
+.steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.triad{grid-template-columns:1fr}.steps.four{grid-template-columns:repeat(2,minmax(0,1fr))}.steps.four .step{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important}}
+</style>
+
+<header class="hero" id="top">
+  <canvas id="guilloche" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">AI-Enabled Learning Companion</div>
+      <h1 class="book">Wealth Management <span>&amp; Financial Planning Analytics</span></h1>
+      <div class="chap">
+        <div class="n">2</div>
+        <div><h2>Tools and Techniques in Wealth Management</h2><p>A rupee today is worth more than a rupee tomorrow. Master the rates, the rules and the five Excel functions behind every plan, then solve the chapter's six client cases with your own numbers. Read, calculate, test yourself, and talk it through with your AI tutor.</p></div>
+      </div>
+      <div class="targets" aria-label="Chapter targets">
+        <span>Integral skills of a wealth manager</span><span>Types of interest rates</span><span>Time value of money</span><span>TVM in real-life cases</span><span>Wealth management tools</span>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="row">
+        <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="Chapter progress">
+          <circle class="bg" cx="42" cy="42" r="36"></circle>
+          <circle class="fg" id="ringFg" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2" transform="rotate(-90 42 42)"></circle>
+          <text id="ringTxt" x="42" y="48" text-anchor="middle">0%</text>
+        </svg>
+        <div>
+          <small>Your chapter progress</small>
+          <div class="k" id="progLabel">Just getting started</div>
+          <small id="progDetail">0 of 0 sections · 0/11 MCQs</small>
+        </div>
+      </div>
+      <div class="ai-pill" id="aiPill"><span class="dot" id="aiDot"></span><span id="aiTxt">Connecting AI tutor…</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Companion sections">
+  <div class="wrap" id="navLinks">
+    <a href="#overview" data-v="overview"><span class="t">00</span>Overview</a>
+    <a href="#learn" data-v="learn"><span class="t">01</span>Read the Chapter</a>
+    <a href="#rates" data-v="rates"><span class="t">02</span>Rate Lab</a>
+    <a href="#tvm" data-v="tvm"><span class="t">03</span>TVM Workbench</a>
+    <a href="#cases" data-v="cases"><span class="t">04</span>Case Studio</a>
+    <a href="#decide" data-v="decide"><span class="t">05</span>Decision Desk</a>
+    <a href="#practice" data-v="practice"><span class="t">06</span>Practice</a>
+    <a href="#tutor" data-v="tutor"><span class="t">AI</span>Ask the Tutor</a>
+  </div>
+</nav>
+
+<main><div class="wrap">
+
+<!-- OVERVIEW -->
+<section class="view" id="v-overview">
+  <div class="vhead">
+    <div class="eyebrow">Chapter 2 at a glance</div>
+    <h2>If TVM is the alphabet of finance, every plan is a sentence written with it.</h2>
+    <p>Investment valuation, goal planning, debt, tax and insurance decisions all compare money at different points in time. Compounding carries today's rupee forward; discounting brings tomorrow's rupee back. Get those two moves right and the rest of wealth management becomes arithmetic you can explain to a client.</p>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <div class="card" style="display:grid;gap:12px">
+      <div><div class="eyebrow">§2.4 · Compounding ⇄ discounting</div><h3 style="font-size:19px;margin-top:4px">₹1,00,000 moved through time</h3></div>
+      <div class="field-row"><div class="range"><label for="ov-r">Rate <b id="ov-rv"></b></label><input type="range" class="slider" id="ov-r" min="1" max="15" step="0.5"></div><div class="range"><label for="ov-n">Years <b id="ov-nv"></b></label><input type="range" class="slider" id="ov-n" min="1" max="30" step="1"></div></div>
+      <div class="tl" id="ov-tl"></div>
+      <div class="callout" id="ov-note"></div>
+    </div>
+    <div class="card" style="display:grid;gap:12px">
+      <div><div class="eyebrow">MCQ 10 · ₹10,000 once, at 8%, withdrawn at 60</div><h3 style="font-size:19px;margin-top:4px">The earlier the rupee starts, the harder it works</h3></div>
+      <div class="bars" id="ov-bars"></div>
+      <p style="font-size:12.5px;color:var(--muted)">The same ₹10,000 at the same rate. Starting at 22 instead of 40 gives 18 more years: about two and a quarter doublings (Rule of 72: 72 ÷ 8 = 9 years each), so roughly four times the corpus.</p>
+    </div>
+  </div>
+  <div class="triad" id="triad"></div>
+  <p class="quote">“A wealth manager who understands TVM does not merely calculate numbers, they understand the story those numbers tell about a client's financial future.”<small>Chapter 2 · Introduction</small></p>
+  <div class="dims" id="dims"></div>
+  <div class="grid4" id="startCards"></div>
+  <div class="card" style="display:grid;gap:10px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div><div class="eyebrow">Review comments</div><h3 style="font-size:19px;margin-top:4px">Corrections and clarifications to the printed chapter</h3></div><span class="tag">Shown in blue throughout</span></div><p style="font-size:14px;color:var(--muted)">Each recomputed figure that differs from the print, and each point where the text needs a clarification, appears as a blue comment beside the relevant section, lab or question. All comments are collected here.</p><div class="cmtlist" id="cmtList"></div></div>
+</section>
+
+<!-- LEARN -->
+<section class="view" id="v-learn" hidden>
+  <div class="vhead">
+    <div class="eyebrow">01 · Read the Chapter</div>
+    <h2>The full chapter, section by section</h2>
+    <p>Mark each section once you understand it. Use <b>Explain</b> to have the tutor walk through it, or <b>Quiz me</b> for a fresh question on that section. Blue boxes are review comments on the printed text.</p>
+  </div>
+  <div class="learn">
+    <nav class="toc" id="toc" aria-label="Chapter contents"></nav>
+    <div id="sections"></div>
+  </div>
+</section>
+
+<!-- RATES -->
+<section class="view" id="v-rates" hidden>
+  <div class="vhead">
+    <div class="eyebrow">02 · Rate Lab · §2.3</div>
+    <h2>Not every 12% is the same 12%</h2>
+    <p>A quoted rate tells only part of the story. Strip out inflation with Fisher's equation, add back compounding to get the effective rate, expose what a flat rate really costs, and check how well the doubling rules hold.</p>
+  </div>
+  <div class="steps four" id="rt-tabs" role="tablist"></div>
+  <div class="card pane" id="rt-fisher" style="display:grid;gap:14px">
+    <div><div class="eyebrow">§2.3.1–2.3.2 · Inflation, nominal and real</div><h3 style="font-size:19px;margin-top:4px">What does the return really buy?</h3></div>
+    <div class="dl">
+      <div class="form" style="display:grid;gap:12px">
+        <div class="field-row"><div class="field"><label for="rf-n">Nominal return % a year</label><input id="rf-n" inputmode="decimal"></div><div class="field"><label for="rf-i">Inflation % a year</label><input id="rf-i" inputmode="decimal"></div></div>
+        <div class="field-row"><div class="field"><label for="rf-r">Desired real return %</label><input id="rf-r" inputmode="decimal"></div><div class="field"><label for="rf-y">Horizon (years)</label><input id="rf-y" inputmode="decimal"></div></div>
+        <div class="presets" id="rf-pre"><button class="btn sm" data-rf="book">Book: 4% real, 3% inflation</button><button class="btn sm" data-rf="fd">FD 7% in 6% inflation</button><button class="btn sm" data-rf="neg">Savings 3.5% in 6%</button></div>
+      </div>
+      <div style="display:grid;gap:12px;min-width:0"><div class="grid3" id="rf-stats"></div><div class="lc"><div id="rf-chart"></div><div class="legend"><span><i style="background:var(--brass)"></i>Nominal value of ₹1 lakh</span><span><i style="background:var(--ok)"></i>In today's rupees</span><span><i style="background:var(--bad)"></i>₹1 lakh kept idle, in today's rupees</span></div></div></div>
+    </div>
+    <div class="steps2" id="rf-steps"></div>
+    <div id="rf-cmt"></div>
+  </div>
+  <div class="card pane" id="rt-eff" style="display:grid;gap:14px" hidden>
+    <div><div class="eyebrow">§2.3.3 · Effective rate · Practice Illustration 2.1</div><h3 style="font-size:19px;margin-top:4px">How compounding frequency lifts the quoted rate</h3></div>
+    <div class="dl">
+      <div class="form" style="display:grid;gap:12px">
+        <div class="field"><label for="re-n">Nominal (quoted) rate % a year</label><input id="re-n" inputmode="decimal"></div>
+        <div class="field"><label for="re-p">Compounding</label><select id="re-p"><option value="1">Annually</option><option value="2">Half-yearly</option><option value="4">Quarterly</option><option value="12">Monthly</option><option value="365">Daily</option></select></div>
+        <div class="field"><label for="re-a">Amount (₹)</label><input id="re-a" inputmode="numeric"></div>
+      </div>
+      <div style="display:grid;gap:12px;min-width:0"><div class="grid3" id="re-stats"></div><div class="bars" id="re-bars"></div></div>
+    </div>
+    <div class="steps2" id="re-steps"></div>
+  </div>
+  <div class="card pane" id="rt-flat" style="display:grid;gap:14px" hidden>
+    <div><div class="eyebrow">§2.3.4 · Flat rate · Practice Illustration 2.2</div><h3 style="font-size:19px;margin-top:4px">The flat-rate gimmick, exposed</h3></div>
+    <div class="dl">
+      <div class="form" style="display:grid;gap:12px">
+        <div class="field"><label for="rl-p">Loan amount (₹)</label><input id="rl-p" inputmode="numeric"></div>
+        <div class="field-row"><div class="field"><label for="rl-f">Flat rate % a year</label><input id="rl-f" inputmode="decimal"></div><div class="field"><label for="rl-y">Tenure (years)</label><input id="rl-y" inputmode="decimal"></div></div>
+      </div>
+      <div style="display:grid;gap:12px;min-width:0"><div class="grid3" id="rl-stats"></div><div class="lc"><div id="rl-chart"></div><div class="legend"><span><i style="background:var(--bad)"></i>Principal the flat rate charges interest on</span><span><i style="background:var(--ok)"></i>Principal actually outstanding</span></div></div></div>
+    </div>
+    <div class="tbl-wrap"><table id="rl-tbl"></table></div>
+    <div class="callout" id="rl-note"></div>
+    <div id="rl-cmt"></div>
+  </div>
+  <div class="card pane" id="rt-rules" style="display:grid;gap:14px" hidden>
+    <div><div class="eyebrow">§2.3.5–2.3.6 · Rules of 72 and 69 · TP5</div><h3 style="font-size:19px;margin-top:4px">How good are the doubling shortcuts?</h3></div>
+    <div class="dl">
+      <div class="form" style="display:grid;gap:12px">
+        <div class="range"><label for="ru-r">Rate of return <b id="ru-rv"></b></label><input type="range" class="slider" id="ru-r" min="1" max="30" step="0.1"></div>
+        <div class="field-row"><div class="field"><label for="ru-a">Your age</label><input id="ru-a" inputmode="decimal"></div><div class="field"><label for="ru-e">Retire at</label><input id="ru-e" inputmode="decimal"></div></div>
+        <div class="field"><label for="ru-d">Want money to double in (years)</label><input id="ru-d" inputmode="decimal"></div>
+      </div>
+      <div style="display:grid;gap:12px;min-width:0"><div class="grid3" id="ru-stats"></div><div class="lc"><div id="ru-chart"></div><div class="legend"><span><i style="background:var(--ink)"></i>Exact, annual compounding</span><span><i style="background:var(--brass)"></i>Rule of 72</span><span><i style="background:var(--info)"></i>Rule of 69 (+0.35)</span></div></div></div>
+    </div>
+    <div class="steps2" id="ru-steps"></div>
+    <div id="ru-cmt"></div>
+  </div>
+</section>
+
+<!-- TVM -->
+<section class="view" id="v-tvm" hidden>
+  <div class="vhead">
+    <div class="eyebrow">03 · TVM Workbench · §2.4–2.5</div>
+    <h2>Five Excel functions, one equation</h2>
+    <p>FV, PV, PMT, RATE and NPER all solve the same identity: pv(1+r)ⁿ + pmt(1+r·type)[(1+r)ⁿ−1]/r + fv = 0. Pick the unknown, enter the rest using Excel's signs (money you pay out is negative), and read the formula to type into a spreadsheet. Load any of the chapter's worked examples.</p>
+  </div>
+  <div class="card" style="display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div><div class="eyebrow">Solve for</div><div class="seg" id="tv-fn" style="margin-top:6px"><button data-v="FV">FV</button><button data-v="PV">PV</button><button data-v="PMT">PMT</button><button data-v="RATE">RATE</button><button data-v="NPER">NPER</button></div></div><div class="field" style="min-width:min(100%,280px)"><label for="tv-pre">Load an example</label><select id="tv-pre"></select></div></div>
+    <div class="dl">
+      <div class="form" style="display:grid;gap:12px">
+        <div class="field-row"><div class="field"><label for="tv-r">rate · annual %</label><input id="tv-r" inputmode="decimal"></div><div class="field"><label for="tv-m">Periods a year</label><select id="tv-m"><option value="1">1 (yearly)</option><option value="2">2</option><option value="4">4 (quarterly)</option><option value="12">12 (monthly)</option></select></div></div>
+        <div class="field-row"><div class="field"><label for="tv-y">nper · years</label><input id="tv-y" inputmode="decimal"></div><div class="field"><label for="tv-t">type</label><select id="tv-t"><option value="0">0 · end of period</option><option value="1">1 · beginning</option></select></div></div>
+        <div class="field"><label for="tv-pmt">pmt · each period (₹, paid out = −)</label><input id="tv-pmt" inputmode="decimal"></div>
+        <div class="field-row"><div class="field"><label for="tv-pv">pv · today (₹)</label><input id="tv-pv" inputmode="decimal"></div><div class="field"><label for="tv-fv">fv · at the end (₹)</label><input id="tv-fv" inputmode="decimal"></div></div>
+      </div>
+      <div style="display:grid;gap:12px;min-width:0">
+        <div class="tvres"><small id="tv-lbl"></small><b id="tv-out"></b><small id="tv-sub"></small></div>
+        <div class="xl"><span>fx</span><code id="tv-xl"></code></div>
+        <div class="xl"><span>book</span><code id="tv-bk"></code></div>
+        <div class="grid3" id="tv-stats"></div>
+      </div>
+    </div>
+    <div class="lc"><div id="tv-chart"></div><div class="legend"><span><i style="background:var(--brass)"></i>Balance: value built up, or loan outstanding</span><span id="tv-lg2"><i style="background:var(--muted)"></i>Cash put in, without interest</span></div></div>
+    <div class="callout" id="tv-note"></div>
+    <div id="tv-cmt"></div>
+    <details><summary style="cursor:pointer;font-weight:600">Year-by-year schedule</summary><div class="tbl-wrap" style="margin-top:8px"><table id="tv-tbl"></table></div></details>
+  </div>
+</section>
+
+<!-- CASES -->
+<section class="view" id="v-cases" hidden>
+  <div class="vhead">
+    <div class="eyebrow">04 · Case Studio · §2.5</div>
+    <h2>Six clients, six TVM decisions</h2>
+    <p>Each case opens with the book's numbers and checks the printed answer. Change any input to see how the answer moves, and read the review comments where the printed solution needs a correction.</p>
+  </div>
+  <div class="steps" id="cs-tabs" role="tablist"></div>
+  <div id="cs-body"></div>
+</section>
+
+<!-- DECIDE -->
+<section class="view" id="v-decide" hidden>
+  <div class="vhead">
+    <div class="eyebrow">05 · Decision Desk · §2.2 &amp; thought-provoking questions</div>
+    <h2>Put a rupee value on the choice</h2>
+    <p>The questions §2.2 raises but leaves unsolved, and the chapter's thought-provoking questions. Each one becomes a present-value comparison: what is the offer worth today, at a rate that reflects this client's opportunity cost and risk?</p>
+  </div>
+  <div class="steps" id="dd-tabs" role="tablist"></div>
+  <div id="dd-body"></div>
+</section>
+
+<!-- PRACTICE -->
+<section class="view" id="v-practice" hidden>
+  <div class="vhead">
+    <div class="eyebrow">06 · Conceptual Assessment</div>
+    <h2>Test your understanding</h2>
+    <p>The chapter's 11 MCQs with the answer key and review comments, AI-generated extras, and its 7 thought-provoking questions. Write an answer and the tutor will give feedback; every question can be worked in the labs first.</p>
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><b id="mcq-score" class="num" style="font-size:22px">0 / 11</b> <span style="color:var(--muted);font-size:14px">correct on first try</span></div>
+    <div class="score-strip" id="strip"></div>
+    <div style="display:flex;gap:8px"><button class="btn sm" id="mcq-new">AI: new question</button><button class="btn sm ghost" id="mcq-reset">Reset answers</button></div>
+  </div>
+  <div id="ai-quiz"></div>
+  <div class="grid2" id="mcqs"></div>
+  <div class="vhead" style="margin-top:10px"><h2 style="font-size:26px">Thought-provoking questions</h2><p>Lump sums, annuities, fees and the timing of cash flows: the judgement behind the formulas.</p></div>
+  <div class="grid2" id="tpq"></div>
+  <div class="card" style="display:grid;gap:8px"><span class="tag" style="justify-self:start">Open in the labs</span><h3 style="font-size:19px">All seven questions, set up for you</h3>
+    <ul style="margin:0;padding-left:18px;font-size:14px;display:grid;gap:3px"><li><b>TP1 cash back vs 0%:</b> the present value of paying later.</li><li><b>TP2 lottery:</b> the rate implied by the annuity, against what the winner can earn.</li><li><b>TP3 coffee:</b> ₹31,200 a year for 40 years at 9%.</li><li><b>TP4 house vs stocks:</b> both readings of the hint.</li><li><b>TP5 Rule of 72:</b> doubling cycles from 25 and from 45.</li><li><b>TP6 timing:</b> annuity due against ordinary annuity.</li><li><b>TP7 fees:</b> what a 1% higher expense ratio costs over 40 years.</li></ul>
+    <div class="sec-actions"><button class="btn sm" data-go="decide" data-load="tp1">TP1 in Decision Desk</button><button class="btn sm" data-go="decide" data-load="tp2">TP2 in Decision Desk</button><button class="btn sm" data-go="tvm" data-load="tp3">TP3 in TVM Workbench</button><button class="btn sm" data-go="decide" data-load="tp4">TP4 in Decision Desk</button><button class="btn sm" data-go="rates" data-load="tp5">TP5 in Rate Lab</button><button class="btn sm" data-go="tvm" data-load="tp6">TP6 in TVM Workbench</button><button class="btn sm" data-go="decide" data-load="tp7">TP7 in Decision Desk</button><button class="btn sm primary" data-ask="Coach me through thought-provoking question 2 of Chapter 2: a lottery winner can take a lump sum or an annuity over 30 years. Ask me how I would compare them using TVM first, then check my reasoning, and discuss which personality trait makes the annuity better.">Work TP2 with the tutor</button></div>
+  </div>
+</section>
+
+<!-- TUTOR -->
+<section class="view" id="v-tutor" hidden>
+  <div class="vhead">
+    <div class="eyebrow">AI · Chapter-grounded tutor</div>
+    <h2>Ask anything about Chapter 2</h2>
+    <p>The tutor answers from this chapter's content, works calculations step by step (with the Excel formula), and says when a question goes beyond the chapter. When AI is unavailable, it searches the chapter text instead.</p>
+  </div>
+  <div class="tutor">
+    <div class="chat">
+      <div class="chat-head"><b>Time Value of Money Tutor</b><div style="display:flex;gap:8px"><button class="btn sm ghost" id="stop" hidden>Stop</button><button class="btn sm ghost" id="clear">New chat</button></div></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="q" placeholder="Ask about a rate, an annuity, an Excel function, or describe a client's goal…" aria-label="Your question"></textarea>
+        <button class="btn primary" type="submit" id="send">Ask</button>
+      </form>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h4>Teaching style</h4>
+        <div class="mode" id="modes">
+          <label><input type="radio" name="mode" value="explain" checked> <span><b>Explain</b><br><small style="color:var(--muted)">Clear answers with worked numbers</small></span></label>
+          <label><input type="radio" name="mode" value="socratic"> <span><b>Socratic</b><br><small style="color:var(--muted)">Guides you with questions</small></span></label>
+          <label><input type="radio" name="mode" value="simple"> <span><b>Beginner</b><br><small style="color:var(--muted)">Plain language, everyday examples</small></span></label>
+          <label><input type="radio" name="mode" value="exam"> <span><b>Exam prep</b><br><small style="color:var(--muted)">Crisp, point-wise answers</small></span></label>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Try asking</h4>
+        <div class="chips" id="suggest"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+<footer class="foot"><div class="wrap">
+  <span>Wealth Management &amp; Financial Planning Analytics · Chapter 2 Learning Companion</span>
+  <span>For learning only, not personalised financial advice. Progress is saved in this browser.</span>
+</div></footer>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>isFinite(n)?(n<0?"−":"")+"₹"+Math.round(Math.abs(n)).toLocaleString("en-IN"):"–";
+const cr=n=>!isFinite(n)?"–":(n<0?"−":"")+(Math.abs(n)>=1e7?"₹"+(Math.abs(n)/1e7).toFixed(2)+" cr":Math.abs(n)>=1e5?"₹"+(Math.abs(n)/1e5).toFixed(2)+" lakh":inr(Math.abs(n)));
+const parse=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,""));return isFinite(n)?n:0};
+const fmt=n=>n?Math.round(n).toLocaleString("en-IN"):"";
+const pc=(n,d=1)=>isFinite(n)?(n*100).toFixed(d)+"%":"–";
+const store={get(k,d){try{const v=localStorage.getItem("wm2:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("wm2:"+k,JSON.stringify(v))}catch(e){}}};
+const imp=t=>`<div class="callout"><b>Key point:</b> ${t}</div>`;
+const tbl=(head,rows)=>`<div class="tbl-wrap"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join("")}</tr>`).join("")}</table></div>`;
+const ill=(t,b)=>`<div class="illus"><b class="t">${t}</b>${b}</div>`;
+/* ================= REVIEW COMMENTS (corrections to the print) ================= */
+const CMTS=[
+ {id:"fisher",sec:"s-232",t:"§2.3.2–2.3.3 · Fisher equation and wording",b:"“fischer's equation” should read Fisher's equation, and “Nominal rate if interest” should read “of interest”. The printed formula is Real rate = [(1 + Nominal) ÷ (1 + Inflation) − 1] × 100. Applied to the example, 7% nominal with 3% inflation gives a real rate of 3.88%, not 4%. A precise 4% real return needs a nominal rate of (1.04 × 1.03 − 1) = 7.12%. The additive N = R + I is the approximation."},
+ {id:"flat",sec:"s-234",t:"§2.3.4 · flat-rate rule of thumb overstates",b:"E = 2Fn ÷ (n + 1) is only a rough rule. For Illustration 2.2 it gives 28.52%, but the true rate is lower. A ₹1 loan at 14.5% flat for 60 months has an EMI of ₹1.725 ÷ 60. Solving RATE(60, −0.02875, 1) gives 1.997% a month: an annual percentage rate of 23.97%, or 26.79% effective annual. The flat rate is still far costlier than it looks, but quote the RATE figure to a client. The Rate Lab shows both."},
+ {id:"r69",sec:"s-236",t:"§2.3.6 · which rule for which compounding",b:"Clarification: the “69 ÷ r + 0.35” form is a refinement for annual compounding (8.975 years at 8% against an exact 9.006). For continuous compounding the exact doubling time is 69.3 ÷ r with no + 0.35, which is 8.66 years at 8%. The Rule of 72 (9.0 years at 8%) is also an annual-compounding shortcut. It is most accurate around 8%."},
+ {id:"fig27",sec:"s-243",t:"§2.4.3.2 · Figure 2.7 caption",b:"Figure 2.7's caption is a placeholder (“Xxxxxxx”); it should read “Present Value of Annuity”. The annuity-due result ₹416.988 is 379.0787 × 1.10 = ₹416.99 when rounded to paise."},
+ {id:"fd",sec:"s-c1",t:"Case 2.5.1 · compounding frequency",b:"Clarification: Excel's FV with nper = 2 assumes annual compounding, giving ₹5,77,812.50. Most Indian bank FDs compound quarterly. At 7.5% compounded quarterly, use FV(7.5%/4, 8, 0, −5,00,000), which matures at ₹5,80,111. Confirm the bank's compounding basis before quoting a maturity value."},
+ {id:"sip",sec:"s-c2",t:"Case 2.5.2 · the second question is not answered",b:"The case asks what Ashwin's current expenses will become at 60 but gives no answer. It also says inflation is expected over “the next 30 years” while the horizon is 24 years (36 to 60). Using the family's ₹40,000 a month (₹4,80,000 a year) at 5% for 24 years: FV(5%, 24, 0, −4,80,000) = ₹15,48,048 a year at 60. The ₹2.04 crore corpus would cover about 13 years of that spending before any growth or further inflation."},
+ {id:"car1",sec:"s-c3",t:"Case 2.5.3 · inputs table and formula",b:"Three points. First, the PMT inputs list “pmt ₹2,00,000”, a leftover from Case 2.5.2: PMT is the output here. Second, Trust Bank's tenure is not stated; five years is assumed, as for Fortune Bank. Third, “₹10,00,000 with a 20% down payment” means a ₹10 lakh car and an ₹8 lakh loan. The printed PVIFA formula shows 1.1100 and 0.1100 (11%); it should use r = 0.10 ÷ 12 per month for 60 months."},
+ {id:"car2",sec:"s-c3",t:"Case 2.5.3 · why Fortune Bank is (or is not) better",b:"The lower total interest (₹2,11,430 against ₹2,19,858) is not by itself the reason to choose Fortune Bank. Discounted at the loan's own 10%, both EMI streams are worth exactly ₹8,00,000. Fortune Bank charges less interest because each EMI is paid a month earlier; the first EMI at signing is effectively a larger down payment. Fortune Bank is cheaper only if Yugam's own money earns less than 10%; if it earns more, Trust Bank wins. Try the opportunity-rate field in Case Studio."},
+ {id:"aamir",sec:"s-c6",t:"Case 2.5.6 · retirement steps",b:"Four points. First, step 2 says “20 years of retirement spending” but the case and the PV inputs use 10 years (65 to 75), and the closing formula shows an exponent of 20. Second, the real rate is (1.06 ÷ 1.03) − 1 = 2.9126%. Third, type 0 treats each year's expense as withdrawn at the end of the year. Expenses usually start on retiring, so an annuity due is more realistic: it needs ₹36,92,558 at 65 and ₹8,60,361 today. Fourth, the book's ₹35,88,533 and ₹8,36,123 are reproduced exactly with the rounded 2.91% and end-of-year withdrawals."},
+ {id:"tools",sec:"s-26",t:"§2.6 · four heads or five?",b:"The text says tools are “segregated into four major heads”. Figure 2.8 shows five (customised software, Excel-type software, visualisation, risk assessment, calculators), and the subsections run 2.6.1–2.6.5 with partly different headings. The named products (eMoney, MoneyGuidePro, NaviPlan, Vanguard, Fidelity, T. Rowe Price, TurboTax, TaxAct) are mostly US-specific; check current availability and Indian alternatives."},
+ {id:"mcq3",sec:"s-cmp",t:"MCQ 3 · amount typo",b:"“5,00,00 in 10 years” should read ₹5,00,000. At 6%, its present value is 5,00,000 ÷ 1.06¹⁰ = ₹2,79,197, which exceeds ₹2,50,000, so (b) is right."},
+ {id:"mcq4",sec:"s-cmp",t:"MCQ 4 · placeholder option",b:"Option (c) is a placeholder (“Xxxxxxxxxxxxxxx”); a plausible distractor would be “Assuming education costs stay constant”. The answer (b) is unaffected. MCQ 8 option (d) reads “accoun” for “account”."},
+ {id:"mcq11",sec:"s-cmp",t:"MCQ 11 · the timing trap",b:"Option (b) ₹14,52,000 is close to the ordinary-annuity answer: PMT(6%, 30, −2 crore, 0, 0) = ₹14,52,978. Withdrawals at the beginning of each year make it an annuity due: ₹14,52,978 ÷ 1.06 = ₹13,70,734, option (d). The key is right; (b) is the trap."},
+ {id:"tpq",sec:"s-cmp",t:"Thought-provoking questions 3 and 4 · reading the numbers",b:"TP3: skipping a ₹600 coffee every week saves ₹31,200 a year (52 × 600). Invested at each year-end at 9% for 40 years, FV(9%, 40, −31,200) = ₹1,05,41,932. TP4's hint (“FV of the stock portfolio minus FV of the rent”) can be read two ways. Netting the rent paid without growth gives ₹5.23 crore − ₹73.0 lakh = ₹4.50 crore. Compounding each year's rent at 10% as forgone return gives ₹5.23 crore − ₹3.87 crore = ₹1.36 crore. Either way it beats the house's ₹97.3 lakh, before maintenance, taxes and the value of security."}
+];
+const C=id=>{const c=CMTS.find(x=>x.id===id);return`<aside class="cmt"><span class="h">✎ Review comment · ${c.t}</span>${c.b}</aside>`};
+
+/* ================= CHAPTER CONTENT ================= */
+const DIMS=[
+ {id:"d1",num:"§2.1–2.2",title:"Why TVM is the alphabet of finance",items:["Nine wealth-manager skills","A rupee today vs tomorrow","Five decision areas"]},
+ {id:"d2",num:"§2.3",title:"Rates and rules",items:["Inflation, nominal & real","Effective vs flat rate","Rules of 72 and 69"]},
+ {id:"d3",num:"§2.4",title:"The TVM process",items:["Compounding & discounting","Ordinary annuity & annuity due","FVA and PVA"]},
+ {id:"d4",num:"§2.5–2.6",title:"Cases and tools",items:["Six Excel-solved client cases","FV, PV and PMT functions","Planning software & calculators"]}
+];
+const S=[
+{id:"s-intro",dim:null,num:"2.1",title:"Introduction: money has a relationship with time",html:`
+<p>Wealth is the accumulated outcome of choices: income saved, opportunities seized, risks accepted and, perhaps most importantly, <b>time allowed to work in one's favour</b>. Wealth management brings together financial planning, investment management, risk assessment, tax and advisory services to help clients create, preserve, grow and transfer wealth.</p>
+<p>Beneath the sophistication of markets and models lies a simple idea: the <b>Time Value of Money (TVM)</b>, the principle that a rupee today is worth more than the same rupee in the future. Why?</p>
+<ul><li><b>Earning potential (opportunity cost):</b> money received today can be invested immediately and allowed to grow.</li><li><b>Inflation:</b> prices rise, so a future rupee may buy less.</li><li><b>Uncertainty (risk):</b> future payments may be delayed, reduced or never received.</li></ul>
+<p>Every investment, loan, retirement plan and valuation is a conversation between money and time. Mastering TVM means translating future possibilities into present values, comparing alternatives on a common basis and evaluating the cost of waiting. <i>A wealth manager who understands TVM does not merely calculate numbers; they understand the story those numbers tell about a client's financial future.</i></p>`},
+{id:"s-d1",dim:"d1",head:true,num:"§2.1–2.2",title:"Why TVM is the alphabet of finance",html:`<p>Figure 2.1 puts TVM at the centre of nine wealth-management skills, and §2.2 at the heart of five decision areas.</p>`},
+{id:"s-211",dim:"d1",num:"2.1.1–2.1.9",title:"Skills built on TVM (Figure 2.1)",html:`
+${tbl(["Skill","How TVM is used"],[["Investment valuation (2.1.1)","Value future cash flows and compare options with different horizons"],["Financial planning (2.1.2)","Project how much to save now for future goals, and sustainable retirement income"],["Debt management (2.1.3)","Compare loan and mortgage plans, refinancing, and build amortisation schedules"],["Savings & investment planning (2.1.4)","Explain compounding and design savings plans that maximise growth"],["Risk assessment & scenarios (2.1.5)","Choose risk-reflecting discount rates; run stress tests and what-ifs"],["Estate & legacy (2.1.6)","Project the future value of assets in trusts or endowments for beneficiaries"],["Inflation management (2.1.7)","Calculate real returns and evaluate future cash flows in real terms"],["Customised strategies (2.1.8)","Fit savings plans to each client's timeline: education, home, retirement"],["Negotiation & deal structuring (2.1.9)","Value agreements; advise on lump sum vs structured settlement"]])}
+<p>Saving for retirement 20 years away, simply multiplying monthly savings by 240 misleads, because a rupee in 20 years will not have today's purchasing power. TVM shows what the savings are worth <i>in today's terms</i>. Charts of compounding, inflation and horizons help clients see why early and consistent investing matters.</p>`},
+{id:"s-dive",dim:"d1",num:"2.1+",title:"A deep dive into the Time Value of Money",html:`
+<p>“A bird in hand is better than two in the bush.” TVM estimates the future value of ₹100 invested today, or the present value of ₹1,000 due in three years.</p>
+${ill("Examples",`<ul style="margin:0;padding-left:18px"><li><b>Future value:</b> ₹10,000 at 8% a year grows to about ₹14,693 in five years.</li><li><b>Present value:</b> ₹50,000 receivable after three years is worth less today, because it could have earned returns meanwhile.</li><li><b>Inflation:</b> ₹40,000 of monthly expenses at 5% inflation will cost more later; TVM estimates how much.</li><li><b>Loan comparison:</b> TVM identifies the lower effective cost by considering the timing and amount of repayments.</li></ul>`)}`},
+{id:"s-22",dim:"d1",num:"2.2",title:"The importance of TVM in wealth management (Figure 2.2)",html:`
+<p>TVM allows cash flows at different points in time to be compared. Five areas where it is fundamentally embedded in decisions:</p>
+<ol><li><b>Investment decisions (2.2.1):</b> ₹10 lakh to invest. Option A is a 5-year FD at 7% (guaranteed); Option B is a structured product promising ₹15 lakh in 5 years.</li>
+<li><b>Goal planning (2.2.2):</b> every goal (retirement, education, a home) sits at a future date; TVM converts it into monthly savings today.</li>
+<li><b>Tax planning (2.2.3):</b> the true cost of deferring or restructuring tax. E.g. pay ₹2 lakh capital gains tax now, or defer it 3 years through reinvestment.</li>
+<li><b>Risk management (2.2.4):</b> how much insurance is needed? Instead of “10× annual income”, TVM gives a rigorous, quantified answer.</li>
+<li><b>Debt management (2.2.5):</b> EMIs and repayment schedules are TVM structures; assess true borrowing cost, compare offers, plan prepayment.</li></ol>
+${imp("The book poses the 2.2.1 and 2.2.3 examples without solving them. The FD grows ₹10 lakh to ₹14,02,552, so the product's ₹15 lakh implies 8.45% a year: about 1.45 points extra for taking issuer and product risk. Deferring ₹2 lakh of tax 3 years at 8% is worth ₹41,234 today. Both are worked in the Decision Desk.")}`},
+{id:"s-d2",dim:"d2",head:true,num:"§2.3",title:"Key terms: rates and rules",html:`<p>Inflation, nominal, real, effective and flat rates, and two doubling shortcuts.</p>`},
+{id:"s-231",dim:"d2",num:"2.3.1",title:"Inflation",html:`
+<p>Inflation is the overall rise in prices over time, reducing the purchasing power of money. If sugar is ₹50 a kg, ₹100 buys 2 kg; at ₹52 a kg it buys only about 1.92 kg.</p>
+<p>Causes: growth in money supply, higher production costs, excess demand, government policy, and external factors such as trade and commodity prices.</p>
+<p>Measures: the <b>Consumer Price Index (CPI)</b> tracks the average price change of a household basket (food, clothing, housing, transport, education, healthcare). The <b>Producer Price Index (PPI)</b> tracks prices received by producers; the <b>Wholesale Price Index (WPI)</b> tracks goods traded at wholesale.</p>
+<p>Impact: lower purchasing power, higher borrowing costs, distorted planning and investment decisions, higher production costs and prices, and interest-rate increases by authorities to curb inflation.</p>`},
+{id:"s-232",dim:"d2",num:"2.3.2",title:"Nominal rate and Fisher's equation",html:`
+<p>Idle money erodes by at least inflation. To grow in real terms, funds must earn more than inflation, so a lender charges a nominal rate: inflation plus a real return.</p>
+<div class="formula">N = R + I &nbsp;&nbsp;(approximation)<br>Real rate = [(1 + Nominal) ÷ (1 + Inflation) − 1] × 100 &nbsp;&nbsp;(Fisher)</div>
+${ill("Example",`<p>Inflation 3%, desired real rate 4%: N ≈ 4% + 3% = 7% (approx.).</p>`)}
+${C("fisher")}`},
+{id:"s-233",dim:"d2",num:"2.3.3",title:"Effective rate",html:`
+<p>When interest compounds more than once a year (quarterly, monthly), the nominal and effective rates diverge: the investor earns, or the borrower pays, more than the quoted rate.</p>
+<div class="formula">i = [(1 + i<sup>(p)</sup> ÷ p)<sup>p</sup> − 1] × 100</div>
+<p>i = effective rate; i<sup>(p)</sup> = nominal rate; p = compounding periods per year.</p>
+${ill("Practice Illustration 2.1 · Trust Bank car loan",`<p>12.50% a year, five years, monthly EMIs: i = (1 + 0.125 ÷ 12)<sup>12</sup> − 1 = <b>13.24%</b>.</p>`)}`},
+{id:"s-234",dim:"d2",num:"2.3.4",title:"Flat rate",html:`
+<p>A flat rate charges interest on the <b>original</b> loan amount for the whole tenure, ignoring principal already repaid. It is used as a gimmick to display a lower rate while charging more. A rule of thumb converts it:</p>
+<div class="formula">E ≈ F × 2n ÷ (n + 1)</div>
+${ill("Practice Illustration 2.2 · Bank of Vadodra personal loan",`<p>14.50% flat for 5 years, monthly EMIs: E ≈ 14.5 × 2 × 60 ÷ 61 = <b>28.52%</b>. The approximate effective rate is about double the flat rate because interest is charged on the original amount even as principal is repaid.</p>`)}
+${C("flat")}`},
+{id:"s-235",dim:"d2",num:"2.3.5",title:"Rule of 72",html:`
+<p>A mental shortcut for annual compounding: <b>r = 72 ÷ n</b> gives the return needed to double in n years; <b>n = 72 ÷ r</b> gives the years to double at r%.</p>
+${ill("Examples",`<p>Double in 5 years: r ≈ 72 ÷ 5 = 14.40%. At 9%: n ≈ 72 ÷ 9 = 8 years.</p>`)}`},
+{id:"s-236",dim:"d2",num:"2.3.6",title:"Rule of 69",html:`
+<p>A slightly more refined estimate of doubling time: <b>n ≈ 69 ÷ r + 0.35</b>.</p>
+${ill("Example",`<p>At 8%: n = 69 ÷ 8 + 0.35 = 8.625 + 0.35 = <b>8.975 ≈ 8.98 years</b>. Like the Rule of 72, it is for quick estimates, not precise planning.</p>`)}
+${C("r69")}`},
+{id:"s-d3",dim:"d3",head:true,num:"§2.4",title:"The TVM process",html:`<p>Compounding moves money forward in time; discounting brings it back. Annuities do the same for a series of equal cash flows.</p>`},
+{id:"s-241",dim:"d3",num:"2.4.1–2.4.2",title:"Compounding and discounting",html:`
+<p><b>Compounding</b> estimates the future value of a present amount at a given rate. Cash flows are either a <b>lump sum</b> (single cash flow) or <b>regular</b> (annuity).</p>
+<div class="formula">FV = PV × (1 + r)<sup>n</sup> &nbsp;&nbsp;·&nbsp;&nbsp; PV = FV × 1 ÷ (1 + r)<sup>n</sup></div>
+<p><b>Discounting</b> is the reverse: “What is money received in the future worth today?” It values future income, investment proceeds, retirement benefits, insurance payouts, loan payments and business cash flows. The discount rate is the required return, opportunity cost or risk-adjusted return. A higher rate or a longer period lowers the present value.</p>
+${ill("Example · discounting",`<p>₹1,00,000 receivable in three years at 8%: PV = 1,00,000 ÷ 1.08<sup>3</sup> = 1,00,000 ÷ 1.2597 = <b>₹79,383</b>.</p>`)}`},
+{id:"s-243",dim:"d3",num:"2.4.3",title:"Annuities: FVA and PVA",html:`
+<p>An annuity is a series of equal cash flows at regular intervals over a fixed period: EMIs, monthly savings, rent. Types: ordinary annuity, annuity due, deferred annuity, growing annuity and perpetuity. Payments at the end of each period make an <b>ordinary annuity</b> (in arrears); at the beginning, an <b>annuity due</b> (in advance). A timeline (Figure 2.5) shows the cash flows on a time chart.</p>
+<div class="formula">FVA = A × [(1 + r)<sup>n</sup> − 1] ÷ r &nbsp;&nbsp;·&nbsp;&nbsp; PVA = A × [(1 + r)<sup>n</sup> − 1] ÷ [(1 + r)<sup>n</sup> × r]<br>Annuity due: multiply either by (1 + r)</div>
+${ill("Future value of annuity (2.4.3.1)",`<p>₹100 at the end of each year for 5 years at 10%: FVA = 100 × (1.1<sup>5</sup> − 1) ÷ 0.1 = <b>₹610.51</b>. As an annuity due: 610.51 × 1.10 = <b>₹671.56</b>.</p>`)}
+${ill("Present value of annuity (2.4.3.2)",`<p>The same ₹100 for 5 years discounted at 10%: PVA = 100 × 3.7908 = <b>₹379.08</b>. As an annuity due: 379.08 × 1.10 = <b>₹416.99</b>. PVA values pensions, retirement withdrawals, loan instalments, leases and insurance payouts.</p>`)}
+${C("fig27")}`},
+{id:"s-d4",dim:"d4",head:true,num:"§2.5–2.6",title:"Applications and tools",html:`<p>Six cases solved with Excel's FV, PV and PMT functions, then the software and calculators wealth managers use.</p>`},
+{id:"s-25",dim:"d4",num:"2.5",title:"Solving TVM in Excel",html:`
+<p>Each case uses an Excel function with five inputs: <b>rate</b>, <b>nper</b>, <b>pmt</b>, <b>pv</b> and <b>fv</b>, plus <b>type</b> (0 = end of period, 1 = beginning). Excel treats money paid out and money received with opposite signs, so the book advises prefixing a minus sign (e.g. <code>=-FV(7.5%,2,0,500000,0)</code>) to show a positive output. For monthly cash flows divide the rate by 12 and multiply the years by 12.</p>
+${tbl(["Function","Answers","Used in"],[["FV","What will it grow to?","Cases 2.5.1, 2.5.2, 2.5.4, 2.5.6 step 1"],["PV","What is it worth today?","Case 2.5.6 steps 2–3"],["PMT","What regular amount?","Cases 2.5.3, 2.5.5"],["RATE, NPER","What return? How long?","Not used in the book; available in the TVM Workbench"]])}`},
+{id:"s-c1",dim:"d4",num:"Case 2.5.1",title:"Ashwin's fixed deposit (lump sum)",html:`
+<p>Ashwin Bhatia, 36, a software engineer in Gurgaon, and Sarika, 31, a bank manager, have a four-year-old son, Parth. Household spending is about ₹40,000 a month excluding EMIs and premiums; Ashwin also sends his parents ₹30,000 a month. Combined income is about ₹2,00,000 a month. He deposits <b>₹5,00,000 for two years at 7.5%</b> with HDFB Bank. How much will he accumulate?</p>
+${ill("Solution · FV",`<p>rate 7.50%, nper 2, pmt ignored, pv ₹5,00,000, type 0 (makes no difference for a single cash flow). <b>FV = ₹5,77,812.50</b>.</p>`)}
+${C("fd")}`},
+{id:"s-c2",dim:"d4",num:"Case 2.5.2",title:"Ashwin's retirement SIP (recurring)",html:`
+<p>Ashwin will invest <b>₹2,00,000 at the end of every year</b> in an equity fund until 60, expecting 11% a year; inflation is assumed at 5%. Questions: (1) What corpus at 60? (2) What will current expenses become at 60?</p>
+${ill("Solution · FV of an ordinary annuity",`<p>rate 11%, nper 24, pmt ₹2,00,000, type 0. <b>FV = ₹2,04,34,830.14</b> = 2,00,000 × (1.11<sup>24</sup> − 1) ÷ 0.11. Each contribution has a different period to earn returns, which is why TVM matters.</p>`)}
+${C("sip")}`},
+{id:"s-c3",dim:"d4",num:"Case 2.5.3",title:"Yugam's two car-loan offers",html:`
+<p>Yugam is buying his first car. Both banks lend on a ₹10,00,000 car with 20% down, at 10% a year for five years. <b>Trust Bank</b> collects EMIs at the end of each month; <b>Fortune Bank</b> at the beginning. Which is better once timing is considered?</p>
+${ill("Solution · PMT",`<p>rate 10%/12, nper 5×12, pv ₹8,00,000. Trust Bank (type 0): <b>EMI ₹16,997.64</b>. Fortune Bank (type 1): <b>EMI ₹16,857.16</b>.</p>${tbl(["","Trust Bank","Fortune Bank","Difference"],[["Total interest paid","₹2,19,858.15","₹2,11,429.57","₹8,428.58"]])}<p>The book's inference: the EMI gap is slight, but total interest differs more, so opt for Fortune Bank. The formula route uses EMI = Loan ÷ PVIFA(r, n).</p>`)}
+${C("car1")}${C("car2")}`},
+{id:"s-c4",dim:"d4",num:"Case 2.5.4",title:"Manan's post-retirement expenditure",html:`
+<p>Manan, 30, earns ₹28,000 a month, spends ₹20,000 a month, wants the same lifestyle for life and retires at 60. Inflation is 5%. What is his annual expenditure at the start of retirement?</p>
+${ill("Solution · FV",`<p>Annual spend 20,000 × 12 = ₹2,40,000; rate 5%, nper 30, pv ₹2,40,000. <b>FV = ₹10,37,266.17</b>. For a single amount, type 0 or 1 makes no difference.</p>`)}`},
+{id:"s-c5",dim:"d4",num:"Case 2.5.5",title:"Rahul and Anjali's home goal",html:`
+<p>Rahul and Anjali, early 30s, rent in Delhi and want a Gurgaon home in five years that will then cost <b>₹3 crore</b>. They earn ₹25,00,000 a year. They need a 20% down payment of ₹60 lakh plus about ₹10 lakh for brokerage and other costs, saved monthly in an instrument returning 12%.</p>
+${ill("Solution · PMT",`<p>rate 12%/12, nper 5×12, fv ₹70,00,000, type 1. <b>Monthly saving = ₹84,862.51</b> (begin). That is about 41% of their gross income, a demanding but specific target.</p>`)}`},
+{id:"s-c6",dim:"d4",num:"Case 2.5.6",title:"Aamir's retirement plan",html:`
+<p>Aamir, 40, retires at 65 and needs <b>₹2,00,000 a year in today's terms</b> until 75. Inflation 3%, return 6%. How much must he accumulate by 65, and invest today?</p>
+${ill("Solution · three steps",`<ol style="margin:0;padding-left:18px"><li><b>Inflate the need:</b> FV(3%, 25, 0, 2,00,000) = <b>₹4,18,755.59</b> in the first retirement year.</li><li><b>Corpus at 65:</b> PV at the inflation-adjusted rate 1.06 ÷ 1.03 → 2.91%, nper 10, pmt ₹4,18,755.59, type 0 = <b>₹35,88,533</b>.</li><li><b>Invest today:</b> PV(6%, 25, 0, 35,88,533) = <b>₹8,36,123</b>.</li></ol><p>Using the real rate lets the withdrawal rise with inflation each year while the corpus earns 6%.</p>`)}
+${C("aamir")}`},
+{id:"s-26",dim:"d4",num:"2.6",title:"Wealth management tools (Figure 2.8)",html:`
+${tbl(["Tool","Purpose","Examples in the text"],[["Financial planning software (2.6.1)","Comprehensive plans: income, expense, savings and return projections","eMoney Advisor, MoneyGuidePro, NaviPlan"],["Visualisation tools (2.6.2)","Dashboards and reports of goal progress; scenario analysis","Wealth Trace, Envestnet"],["Risk assessment tools (2.6.3)","Questionnaires that give a client's risk quotient, willingness and ability","Free online risk profilers from fund houses"],["Financial calculators (2.6.4)","Retirement: age, life expectancy, lifestyle, expected returns","Vanguard Nest Egg, Fidelity Retirement Score, T. Rowe Price"],["Tax planning calculators (2.6.5)","Tax scenarios, tax-efficient investing and withdrawals","TaxCaster, TaxAct, Vanguard tax-deferred vs taxable"]])}
+<p>Behind all of them sits a spreadsheet's FV, PV, PMT, RATE and NPER: TVM affects every financial decision, from investing and retirement to debt, education and risk.</p>
+${C("tools")}`},
+{id:"s-recap",dim:null,num:"Recap",title:"Let's recapitulate",html:`
+<ul><li>TVM is an essential skill for wealth managers; money today is worth more than the same amount later.</li><li>The effective rate reflects compounding and shows the actual rate earned or paid.</li><li>Inflation reduces purchasing power over time.</li><li>The Rules of 72 and 69 estimate doubling time, or the return needed to double.</li><li>Compounding gives the future value of money invested today; discounting gives today's value of future money.</li><li>An annuity is a series of equal cash flows at regular intervals; timing (ordinary vs due) changes the value.</li><li>Wealth managers rely on software, visualisation, risk-profiling and calculator tools.</li></ul>`},
+{id:"s-cmp",dim:null,num:"Assess",title:"Conceptual assessment: notes on the questions",html:`
+<p>The chapter closes with 11 MCQs and 7 thought-provoking questions, all in the Practice tab. These comments cover typos and traps in the printed questions.</p>
+${C("mcq3")}${C("mcq4")}${C("mcq11")}${C("tpq")}`}
+];
+const MCQ=[
+["A client wants to retire in 30 years and believes they need a ₹2 crore portfolio. Assuming an average annual return of 7%, compounded monthly, what is the approximate monthly investment needed, at the end of each month, for 30 years?",["₹8,200","₹12,400","₹16,400","₹20,500"],2,"PMT(7%/12, 360, 0, 2,00,00,000) = ₹16,394."],
+["The “discount rate” in a present value calculation for a personal financial plan most appropriately represents:",["The current inflation rate","The client's after-tax opportunity cost of capital or required rate of return","The prime lending rate","The historical average stock market return"],1,"Discount at what the client's money could otherwise earn, after tax, at comparable risk."],
+["A 45-year-old client is offered an inheritance choice: ₹2,50,000 today or ₹5,00,000 in 10 years. Assuming a 6% annual return, which is better financially?",["₹2,50,000 today","₹5,00,000 in 10 years","They are financially equivalent","It cannot be determined without their tax bracket"],1,"PV = 5,00,000 ÷ 1.06¹⁰ = ₹2,79,197 > ₹2,50,000."+C("mcq3")],
+["In saving for a child's education, which factor makes the future cost higher than a simple inflation-adjusted projection?",["Using the average inflation rate","College cost inflation historically outpaces general CPI inflation","Assuming education costs stay constant","Starting to save later"],1,"Education inflation runs above CPI, so a CPI projection understates the goal."+C("mcq4")],
+["A client is comparing a 30-year mortgage with a 15-year mortgage. The primary TVM trade-off is between:",["Higher monthly payment vs total interest paid over time","Fixed rate vs variable rate","Lender fees vs APR","Amortisation schedule vs balloon payment"],0,"The shorter loan has a higher EMI but much less total interest."],
+["The “Rule of 69” is used to:",["Calculate the present value of an annuity","Estimate the number of years for an investment to double at a fixed rate","Determine the safe withdrawal rate in retirement","Calculate the future value of irregular cash flows"],1,"n ≈ 69 ÷ r + 0.35 (§2.3.6)."],
+["A client will receive a ₹50,000 bonus in one year and wants to know what it is worth today. You would:",["Calculate the Future Value using expected inflation","Calculate the Present Value using their marginal tax rate","Calculate the Present Value using their investment discount rate","Calculate the Future Value using the risk-free rate"],2,"Discount the future amount at the client's discount (required) rate."],
+["Which is the BEST example of leveraging the time value of money for wealth building?",["Starting a SIP of ₹10,000 a month at 25 instead of waiting until 35","Using a high-interest credit card for daily expenses","Deferring all investment until 50 to focus on debt repayment","Keeping all long-term savings in a low-yield savings account"],0,"Ten extra years of compounding on the same SIP."],
+["The core reason a financial planner stresses starting to save for retirement early is:",["The power of compound growth over long horizons","The guarantee of higher returns in the stock market","The difficulty of saving larger amounts later in life","None"],0,"Time is the exponent in (1 + r)ⁿ."],
+["A 22-year-old and a 40-year-old each invest ₹10,000 today at 8% a year and withdraw at 60. What is the approximate ratio of the 22-year-old's corpus to the 40-year-old's?",["1.5 : 1","2 : 1","3 : 1","4 : 1"],3,"38 years against 20: 1.08¹⁸ = 4.00. The 18-year head start is about two and a quarter doublings (Rule of 72: 9 years each)."],
+["A retiree has ₹2,00,00,000 and wants to withdraw a fixed amount at the beginning of each year for 30 years, earning 6%. What is the approximate maximum annual withdrawal?",["₹10,00,000","₹14,52,000","₹20,00,000","₹13,70,734"],3,"PMT(6%, 30, −2 crore, 0, 1) = ₹13,70,734."+C("mcq11")]
+];
+const TPQ=[
+["A car dealership offers you a choice: ₹2,000 cash back or 0% financing for 60 months. Assuming you have excellent credit and the cash to buy the car outright, which option is mathematically superior, and why might a person choose the 0% loan?","Compare the cash back with the PV saved by paying over 60 months at your own rate. Try it in the Decision Desk."],
+["When someone wins the lottery, they are offered a lump sum or an annuity paid over 30 years. From a TVM perspective, what would be the correct advice, and what personality trait would make the annuity a better choice?","Find the rate that equates the two (RATE); compare with what the winner can earn. Self-control matters."],
+["A fancy coffee costs ₹600. If you skip it once a week and invest that ₹600 at the end of every year (52 weeks) into an index fund earning 9% a year, how much will you have after 40 years?","₹31,200 a year. Load it in the TVM Workbench."],
+["You inherit ₹30,00,000. Option A: buy a house in cash; houses appreciate about 4% a year. Option B: invest in a diversified stock portfolio; NIFTY 50 has returned about 10% a year before inflation. If you rent a similar house for ₹15,000 a month (rising 2% a year), which leaves more wealth after 30 years? (Hint: FV of the stock portfolio minus FV of the rent paid.)","Run both readings of the hint in the Decision Desk."],
+["The Rule of 72: (1) How many years to double at 4%? At 12%? (2) Aged 25 and retiring at 65, how many doubling cycles do you have at 7.2%? Why does this give young people a massive advantage over those who start at 45?","18 and 6 years; at 7.2% money doubles every 10 years. Compare in the Rate Lab and Decision Desk."],
+["Rahul and Priya each invest ₹1,00,000 a year for 20 years at 8%. Rahul invests at the beginning of each year (annuity due), Priya at the end (ordinary annuity). What is the difference in their corpus after 20 years? What does this teach about the timing of cash flows?","Toggle type 0/1 in the TVM Workbench."],
+["A 25-year-old invests ₹10,000 today in an index fund earning 9% a year before fees and retires at 65. Scenario A: 0.10% expense ratio. Scenario B: 1.10%. What is the difference in future value, and how much of the final wealth did the high fee consume?","Net returns 8.9% vs 7.9%. See Start early & fees in the Decision Desk."]
+];
+const strip=h=>h.replace(/<sup>/g,"^").replace(/<tr>/g,"\n").replace(/<\/t[dh]>/g," | ").replace(/<br>/g,"\n").replace(/<\/p>|<\/li>|<\/div>|<\/aside>/g,"\n").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&nbsp;/g," ").replace(/\n\s*\n+/g,"\n").trim();
+const KNOW=S.map(s=>`## ${s.num} ${s.title}\n${strip(s.html)}`).join("\n\n")
+ +"\n\n## Formulas\nFV = PV(1+r)^n. PV = FV/(1+r)^n. FVA = A[(1+r)^n - 1]/r. PVA = A[1 - (1+r)^-n]/r. Annuity due: multiply by (1+r). EMI = Loan x r / [1 - (1+r)^-n]. Effective rate = (1 + i/p)^p - 1. Fisher: real = (1+N)/(1+I) - 1. Flat to effective rule of thumb: 2Fn/(n+1); true rate via RATE. Rule of 72: n = 72/r. Rule of 69: n = 69/r + 0.35. Exact doubling: ln2/ln(1+r). Excel: FV(rate,nper,pmt,pv,type), PV(rate,nper,pmt,fv,type), PMT(rate,nper,pv,fv,type); prefix a minus for positive output; type 0 = end, 1 = beginning."
+ +"\n\n## Review comments on the printed chapter\n"+CMTS.map(c=>`${c.t}: ${c.b}`).join("\n")
+ +"\n\n## Thought-provoking questions\n"+TPQ.map((t,i)=>`${i+1}. ${t[0]}`).join("\n")
+ +"\n\n## Chapter MCQs with answers\n"+MCQ.map((m,i)=>`${i+1}. ${m[0]} Answer: ${m[1][m[2]]}`).join("\n");
+const CHUNKS=S.flatMap(s=>strip(s.html).split("\n").filter(x=>x.length>40).map(t=>({sec:s,t})));
+
+/* ================= PROGRESS ================= */
+let done=new Set(store.get("done",[]));
+let mcqState=store.get("mcq",{});
+let visited=new Set(store.get("visited",[]));
+const learnable=S.filter(s=>!s.head);
+const TOOLS=["rates","tvm","cases","decide","tutor"];
+function updateProgress(){
+  const secs=learnable.filter(s=>done.has(s.id)).length;
+  const right=Object.values(mcqState).filter(v=>v.ok).length,answered=Object.keys(mcqState).length;
+  const tools=TOOLS.filter(v=>visited.has(v)).length;
+  const pct=Math.round(100*(secs/learnable.length*0.55+answered/MCQ.length*0.3+tools/TOOLS.length*0.15));
+  $("#ringFg").style.strokeDashoffset=226.2*(1-pct/100);$("#ringTxt").textContent=pct+"%";
+  $("#progLabel").textContent=pct>=90?"Chapter mastered":pct>=60?"Well on your way":pct>=25?"Building momentum":pct>0?"Off to a start":"Just getting started";
+  $("#progDetail").textContent=`${secs} of ${learnable.length} sections · ${right}/${MCQ.length} MCQs correct · ${tools}/${TOOLS.length} tools used`;
+  DIMS.forEach(d=>{const all=learnable.filter(s=>s.dim===d.id),k=all.filter(s=>done.has(s.id)).length;const b=$(`#bar-${d.id}`);if(b)b.style.width=(all.length?100*k/all.length:0)+"%"});
+  $$("#toc a[data-s]").forEach(a=>{const ck=a.querySelector(".ck");if(ck)ck.textContent=done.has(a.dataset.s)?"✓":""});
+}
+
+/* ================= OVERVIEW + LEARN ================= */
+$("#dims").innerHTML=DIMS.map((d,i)=>`<a class="dim" href="#learn" data-jump="s-${d.id}">${i<3?'<span class="flow-arrow" aria-hidden="true">→</span>':""}<span class="step">${d.num}</span><h3>${d.title}</h3><ul>${d.items.map(x=>`<li>${x}</li>`).join("")}</ul><div class="bar"><i id="bar-${d.id}"></i></div></a>`).join("");
+const START=[["rates","Rates","Fisher's real rate, effective vs flat rates, and how good the Rules of 72 and 69 are."],["tvm","Calculate","FV, PV, PMT, RATE and NPER exactly as Excel computes them, with every book example."],["cases","Solve","Ashwin, Yugam, Manan, Rahul and Anjali, and Aamir: six cases with your own numbers."],["decide","Decide","FD vs product, tax deferral, insurance need, fees and buy-vs-rent as present values."]];
+$("#startCards").innerHTML=START.map(s=>`<a class="card" href="#${s[0]}" style="text-decoration:none;color:inherit;display:grid;gap:6px"><span class="eyebrow">${s[1]}</span><span style="font-size:14px;color:var(--muted)">${s[2]}</span><span style="color:var(--brass-ink);font-size:14px;font-weight:600">Open →</span></a>`).join("");
+$("#toc").innerHTML=S.map(s=>`<a href="#learn" data-jump="${s.id}" ${s.head?'class="d"':`data-s="${s.id}"`}><span class="mono">${s.num}</span><span>${s.title}</span>${s.head?"":'<span class="ck"></span>'}</a>`).join("");
+$("#sections").innerHTML=S.map(s=>`<article class="sec${s.head?" dimhead":""}" id="${s.id}">
+ <div class="h"><span class="mono">${s.num}</span><h3>${s.title}</h3></div>
+ <div class="prose">${s.html}</div>
+ ${s.head?"":`<div class="sec-actions"><button class="btn sm done-btn" data-done="${s.id}" aria-pressed="${done.has(s.id)}">${done.has(s.id)?"✓ Understood":"Mark as understood"}</button><button class="btn sm" data-explain="${s.id}">Explain</button><button class="btn sm" data-quiz="${s.id}">Quiz me</button></div>`}
+</article>`).join("");
+document.addEventListener("click",e=>{
+  const j=e.target.closest("[data-jump]");
+  if(j){e.preventDefault();go("learn");requestAnimationFrame(()=>document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:"smooth",block:"start"}));return}
+  const d=e.target.closest("[data-done]");
+  if(d){const id=d.dataset.done;done.has(id)?done.delete(id):done.add(id);store.set("done",[...done]);d.setAttribute("aria-pressed",done.has(id));d.textContent=done.has(id)?"✓ Understood":"Mark as understood";updateProgress();return}
+  const x=e.target.closest("[data-explain]");
+  if(x){const s=S.find(s=>s.id===x.dataset.explain);ask(`Explain section ${s.num} "${s.title}" so I really understand it. Use an example and end with one check-your-understanding question.`);return}
+  const q=e.target.closest("[data-quiz]");
+  if(q){const s=S.find(s=>s.id===q.dataset.quiz);go("practice");aiQuiz(s);return}
+  const g=e.target.closest("[data-go]");
+  if(g){const L=LOADERS[g.dataset.go];if(L&&g.dataset.load)L(g.dataset.load);go(g.dataset.go);return}
+  const a=e.target.closest("[data-ask]");
+  if(a){ask(a.dataset.ask);return}
+});
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
+const segSet=(id,v)=>$$(id+" button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===String(v)));
+const LOADERS={};
+
+/* generic line chart */
+function lineChart(el,series,o){const W=760,H=o.h||300,L=64,R=16,T=14,B=34;
+  const xs0=Math.min(...series.flatMap(s=>s.pts.map(p=>p[0]))),xs1=Math.max(...series.flatMap(s=>s.pts.map(p=>p[0])));
+  let ymax=Math.max(1,...series.flatMap(s=>s.pts.map(p=>p[1])));const step=niceStep(ymax/4);ymax=Math.ceil(ymax/step)*step;
+  const X=x=>L+(x-xs0)/(xs1-xs0||1)*(W-L-R),Y=y=>T+(1-Math.max(0,y)/ymax)*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||"Chart")}">`;
+  for(let v=0;v<=ymax+1e-6;v+=step)s+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"></line><text x="${L-6}" y="${Y(v)+3}" text-anchor="end">${o.yf(v)}</text>`;
+  const xt=o.xstep||5;for(let x=Math.ceil(xs0/xt)*xt;x<=xs1;x+=xt)s+=`<text x="${X(x)}" y="${H-12}" text-anchor="middle">${x}</text>`;
+  s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}"></line>`;
+  (o.marks||[]).forEach(m=>{s+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${T}" y2="${Y(0)}" style="stroke:${m.c||"var(--muted)"};stroke-dasharray:4 4"></line><text class="lbl" x="${X(m.x)+(m.anchor==="end"?-5:5)}" y="${T+12+(m.dy||0)}" text-anchor="${m.anchor||"start"}" style="fill:${m.c||"var(--muted)"}">${esc(m.t)}</text>`});
+  series.forEach(se=>{if(!se.pts.length)return;s+=`<path class="ln" d="${se.pts.map((p,i)=>`${i?"L":"M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" style="stroke:${se.c}${se.dash?";stroke-dasharray:6 5":""}"></path>`;
+    if(se.end){const p=se.pts[se.pts.length-1];s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" style="fill:${se.c}"></circle>`}});
+  el.innerHTML=s+"</svg>"}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
+const crf=v=>v>=1e7?(v/1e7).toFixed(v%1e7?1:0)+" cr":v>=1e5?(v/1e5).toFixed(0)+" L":String(v);
+
+
+/* ================= HELPERS ================= */
+const r2=x=>Math.round(x*100)/100;
+const barRow=(l,w,c,v,mark)=>`<div><span>${l}</span><span class="t"><i style="width:${Math.max(0,Math.min(1,w))*100}%;background:${c}"></i>${mark!=null?`<s style="left:calc(${Math.max(0,Math.min(1,mark))*100}% - 1px)"></s>`:""}</span><span class="num mono">${v}</span></div>`;
+function bindIn(map,st,key,fn){Object.entries(map).forEach(([id,k])=>{const el=$("#"+id);if(!el)return;el.addEventListener("input",()=>{st[k]=parse(el.value);store.set(key,st);fn()});if(el.inputMode==="numeric")el.addEventListener("blur",()=>{el.value=fmt(st[k])})})}
+const putIn=(map,st)=>Object.entries(map).forEach(([id,k])=>{const el=$("#"+id);if(el)el.value=el.inputMode==="numeric"?fmt(st[k]):st[k]});
+const pct1=x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(1)+"%";
+const sgn=n=>(n<0?"−":"+")+inr(Math.abs(n)).replace("−","");
+const nf=(n,d=0)=>isFinite(n)?n.toLocaleString("en-IN",{maximumFractionDigits:d,minimumFractionDigits:d}):"–";
+/* line chart with a floating y-axis */
+function lineChart2(el,series,o){const W=760,H=o.h||280,L=64,R=16,T=14,B=34;const all=series.flatMap(s=>s.pts);
+  const x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0]));let lo=Math.min(...all.map(p=>p[1])),hi=Math.max(...all.map(p=>p[1]));if(o.y0!=null)lo=Math.min(lo,o.y0);if(o.y1!=null)hi=Math.max(hi,o.y1);
+  const step=niceStep((hi-lo||hi||1)/4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi===lo)hi=lo+step;
+  const X=x=>L+(x-x0)/(x1-x0||1)*(W-L-R),Y=y=>T+(1-(y-lo)/(hi-lo))*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||"Chart")}">`;
+  for(let v=lo;v<=hi+step/1e6;v+=step)s+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"></line><text x="${L-6}" y="${Y(v)+3}" text-anchor="end">${o.yf(v)}</text>`;
+  const xt=o.xstep||1;for(let x=Math.ceil(x0/xt)*xt;x<=x1;x+=xt)s+=`<text x="${X(x)}" y="${H-12}" text-anchor="middle">${o.xf?o.xf(x):x}</text>`;
+  s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"></line>`;
+  series.forEach(se=>{if(!se.pts.length)return;s+=`<path class="ln" d="${se.pts.map((p,i)=>`${i?"L":"M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ")}" style="stroke:${se.c}${se.dash?";stroke-dasharray:6 5":""}${se.w?";stroke-width:"+se.w:""}"></path>`;
+    if(se.dots)se.pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" style="fill:${se.c}"></circle>`})});
+  el.innerHTML=s+"</svg>"}
+const lk=v=>v>=1e7?(v/1e7).toFixed(2)+" cr":(v/1e5).toFixed(v%1e5?1:0)+" L";
+const yM=v=>{const a=Math.abs(v);return a>=1e7?(v/1e7).toFixed(a>=1e8?0:1)+" cr":a>=1e5?(v/1e5).toFixed(a>=1e6?0:1)+" L":a>=1e3?(v/1e3).toFixed(0)+"k":nf(v)};
+const rs2=n=>isFinite(n)?(n<0?"−":"")+"₹"+Math.abs(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"–";
+const P2=(x,d=2)=>isFinite(x)?(x*100).toFixed(d)+"%":"–";
+const leg=ss=>ss.filter(s=>s.n).map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join("");
+
+/* ================= TVM CORE (Excel conventions: money paid out is negative) ================= */
+const q_=(r,n)=>Math.pow(1+r,n);
+const xFV=(r,n,pmt,pv,t)=>Math.abs(r)<1e-12?-(pv+pmt*n):-(pv*q_(r,n)+pmt*(1+r*t)*(q_(r,n)-1)/r);
+const xPV=(r,n,pmt,fv,t)=>Math.abs(r)<1e-12?-(fv+pmt*n):-(fv+pmt*(1+r*t)*(q_(r,n)-1)/r)/q_(r,n);
+const xPMT=(r,n,pv,fv,t)=>Math.abs(r)<1e-12?-(pv+fv)/n:-(pv*q_(r,n)+fv)*r/((1+r*t)*(q_(r,n)-1));
+const xNPER=(r,pmt,pv,fv,t)=>{if(Math.abs(r)<1e-12)return pmt?-(pv+fv)/pmt:NaN;const z=pmt*(1+r*t)/r,v=(z-fv)/(pv+z);return v>0?Math.log(v)/Math.log(1+r):NaN};
+const tvG=(r,n,pmt,pv,fv,t)=>Math.abs(r)<1e-9?pv+pmt*n+fv:pv*q_(r,n)+pmt*(1+r*t)*(q_(r,n)-1)/r+fv;
+function xRATE(n,pmt,pv,fv,t){const g=r=>tvG(r,n,pmt,pv,fv,t);const bis=(a,b)=>{let ga=g(a);for(let k=0;k<100;k++){const m=(a+b)/2,gm=g(m);if((gm<0)===(ga<0)){a=m;ga=gm}else b=m}return(a+b)/2};
+  let a=0,ga=g(1e-7);for(let k=1;k<=800;k++){const b=k*0.0025,gb=g(b);if(isFinite(gb)&&(gb<0)!==(ga<0))return bis(a||1e-7,b);a=b;ga=gb}
+  a=-1e-7;ga=g(a);for(let k=1;k<=380;k++){const b=-k*0.0025,gb=g(b);if(isFinite(gb)&&(gb<0)!==(ga<0))return bis(b,a);a=b;ga=gb}return NaN}
+const ann=(r,n)=>Math.abs(r)<1e-12?n:(1-q_(r,-n))/r;
+
+/* ================= OVERVIEW ================= */
+let OV=Object.assign({r:8,n:10},store.get("ov",{}));
+function drawOV(){const r=OV.r/100,n=OV.n,f=q_(r,n),FV=1e5*f,PV=1e5/f;$("#ov-rv").textContent=OV.r+"%";$("#ov-nv").textContent=n;$("#ov-r").value=OV.r;$("#ov-n").value=n;
+  const W=640,H=230,x0=70,x1=570,X=t=>x0+(x1-x0)*t/n,ya=122;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Compounding and discounting timeline"><defs><marker id="ovh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" style="fill:var(--brass)"></path></marker><marker id="ovh2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" style="fill:var(--info)"></path></marker></defs>`;
+  s+=`<line class="ax" x1="${x0}" x2="${x1}" y1="${ya}" y2="${ya}"></line>`;const st=n>20?5:n>10?2:1;for(let t=0;t<=n;t++){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${ya-4}" y2="${ya+4}" style="stroke:var(--line);stroke-width:1.5"></line>`;if(t%st===0||t===n)s+=`<text x="${X(t)}" y="${ya+18}" text-anchor="middle">${t}</text>`}
+  s+=`<text x="${(x0+x1)/2}" y="${ya+34}" text-anchor="middle">years</text>`;
+  s+=`<text class="big" x="${x0}" y="34" text-anchor="middle">₹1,00,000</text><text x="${x0}" y="52" text-anchor="middle">today</text><text class="big" x="${x1}" y="34" text-anchor="middle" style="fill:var(--brass-ink)">${inr(FV)}</text><text x="${x1}" y="52" text-anchor="middle">future value</text>`;
+  s+=`<path d="M${x0+52},40 Q${(x0+x1)/2},${8} ${x1-62},40" style="fill:none;stroke:var(--brass);stroke-width:2.5" marker-end="url(#ovh)"></path><text x="${(x0+x1)/2}" y="40" text-anchor="middle" style="fill:var(--brass-ink)">compound × ${f.toFixed(4)}</text>`;
+  s+=`<text class="big" x="${x0}" y="${H-28}" text-anchor="middle" style="fill:var(--info)">${inr(PV)}</text><text x="${x0}" y="${H-10}" text-anchor="middle">present value</text><text class="big" x="${x1}" y="${H-28}" text-anchor="middle">₹1,00,000</text><text x="${x1}" y="${H-10}" text-anchor="middle">in year ${n}</text>`;
+  s+=`<path d="M${x1-62},${H-34} Q${(x0+x1)/2},${H} ${x0+54},${H-34}" style="fill:none;stroke:var(--info);stroke-width:2.5" marker-end="url(#ovh2)"></path><text x="${(x0+x1)/2}" y="${H-38}" text-anchor="middle" style="fill:var(--info)">discount ÷ ${f.toFixed(4)}</text>`;
+  $("#ov-tl").innerHTML=s+"</svg>";
+  $("#ov-note").innerHTML=`At ${OV.r}% a rupee doubles in about ${(72/OV.r).toFixed(1)} years (Rule of 72; exact ${(Math.log(2)/Math.log(1+r)).toFixed(1)}). Over ${n} years ₹1 lakh grows to <b>${inr(FV)}</b>; ₹1 lakh due in year ${n} is worth <b>${inr(PV)}</b> today. Both use the same factor (1 + r)ⁿ = ${f.toFixed(4)}.`}
+["ov-r","ov-n"].forEach(id=>$("#"+id).addEventListener("input",e=>{OV[id==="ov-r"?"r":"n"]=+e.target.value;store.set("ov",OV);drawOV()}));
+drawOV();
+{const ages=[22,30,40,50],v=ages.map(a=>1e4*q_(.08,60-a));$("#ov-bars").innerHTML=ages.map((a,i)=>barRow("Start at "+a,v[i]/v[0],i===0?"var(--brass)":i===2?"var(--info)":"var(--muted)",inr(v[i]))).join("")+`<small style="color:var(--muted);font-size:12px">Ratio of the age-22 corpus to the age-40 corpus: ${(v[0]/v[2]).toFixed(2)} : 1 (MCQ 10, option d).</small>`}
+$("#triad").innerHTML=[["Earning potential","Opportunity cost","Money received today can be invested at once and allowed to grow; money received later has lost that time."],["Inflation","Purchasing power","Prices rise, so a future rupee buys less. ₹100 buys 2 kg of sugar at ₹50, only 1.92 kg at ₹52."],["Uncertainty","Risk","Future payments may be delayed, reduced or not received at all; money today is certain."]].map(t=>`<div><span class="mono" style="font-size:11px;color:var(--brass-ink)">${t[1]}</span><b>${t[0]}</b><span>${t[2]}</span></div>`).join("");
+$("#cmtList").innerHTML=CMTS.map(c=>`<aside class="cmt"><span class="h">✎ ${c.t}</span>${c.b} <a href="#learn" data-jump="${c.sec}" style="color:var(--info);font-weight:600;white-space:nowrap">See it in the chapter →</a></aside>`).join("");
+
+/* ================= RATE LAB ================= */
+const RT={fisher:["2.3.2","Nominal & real","Fisher's equation"],eff:["2.3.3","Effective rate","Compounding frequency"],flat:["2.3.4","Flat rate","What it really costs"],rules:["2.3.5–6","Rules of 72 & 69","Doubling shortcuts"]};
+let rtK=store.get("rt","fisher");
+$("#rt-tabs").innerHTML=Object.entries(RT).map(([k,p])=>`<button class="step" role="tab" data-rt="${k}" style="font:inherit;color:inherit"><span class="mono">§${p[0]}</span><b>${p[1]}</b><small style="color:var(--muted);font-size:12px">${p[2]}</small></button>`).join("");
+function setRT(k){rtK=k;store.set("rt",k);$$("#rt-tabs .step").forEach(b=>{const on=b.dataset.rt===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});Object.keys(RT).forEach(x=>$("#rt-"+x).hidden=x!==k)}
+$("#rt-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-rt]");if(b)setRT(b.dataset.rt)});
+/* Fisher */
+const RF0={n:7,i:3,r:4,y:10};let RF=Object.assign({},RF0,store.get("rf",{}));const RFM={"rf-n":"n","rf-i":"i","rf-r":"r","rf-y":"y"};
+function calcRF(){const n=RF.n/100,i=RF.i/100,r=RF.r/100,y=Math.max(1,Math.round(RF.y)),real=(1+n)/(1+i)-1,need=(1+r)*(1+i)-1;
+  $("#rf-stats").innerHTML=`<div class="stat"><small>Real return (Fisher)</small><b style="color:${real<0?"var(--bad)":"var(--ink)"}">${P2(real)}</b><small>approximation N − I: ${(RF.n-RF.i).toFixed(2)}%</small></div><div class="stat"><small>Nominal needed for ${RF.r}% real</small><b>${P2(need)}</b><small>approximation R + I: ${(RF.r+RF.i).toFixed(2)}%</small></div><div class="stat"><small>₹1 lakh after ${y} years, in today's rupees</small><b>${inr(1e5*q_(real,y))}</b><small>idle cash: ${inr(1e5/q_(i,y))}</small></div>`;
+  const pts=[...Array(y+1).keys()];lineChart2($("#rf-chart"),[{pts:pts.map(t=>[t,1e5*q_(n,t)]),c:"var(--brass)",w:3},{pts:pts.map(t=>[t,1e5*q_(real,t)]),c:"var(--ok)"},{pts:pts.map(t=>[t,1e5/q_(i,t)]),c:"var(--bad)",dash:1}],{yf:yM,label:"Nominal and real value of one lakh",xstep:y>20?5:y>10?2:1,h:230,y0:0});
+  $("#rf-steps").innerHTML=`<div><b>Real</b> = (1 + ${RF.n}%) ÷ (1 + ${RF.i}%) − 1 = ${(1+n).toFixed(4)} ÷ ${(1+i).toFixed(4)} − 1 = <b>${P2(real,3)}</b></div><div><b>Nominal</b> = (1 + ${RF.r}%) × (1 + ${RF.i}%) − 1 = <b>${P2(need,3)}</b> (the book's N = R + I gives ${(RF.r+RF.i).toFixed(2)}%)</div><div>Purchasing power of idle ₹1 lakh after ${y} years at ${RF.i}% inflation: 1,00,000 ÷ ${q_(i,y).toFixed(4)} = <b>${inr(1e5/q_(i,y))}</b></div>${real<0?`<div style="color:var(--bad)">A negative real return: the money grows in rupees but shrinks in what it buys.</div>`:""}`;
+  $("#rf-cmt").innerHTML=C("fisher")}
+putIn(RFM,RF);bindIn(RFM,RF,"rf",calcRF);
+$("#rf-pre").addEventListener("click",e=>{const b=e.target.closest("[data-rf]");if(!b)return;Object.assign(RF,{book:RF0,fd:{n:7,i:6,r:2,y:10},neg:{n:3.5,i:6,r:1,y:10}}[b.dataset.rf]);store.set("rf",RF);putIn(RFM,RF);calcRF()});
+calcRF();
+/* Effective */
+let RE=Object.assign({n:12.5,p:12,a:100000},store.get("re",{}));const REM={"re-n":"n","re-a":"a"};
+function calcRE(){const n=RE.n/100,p=+RE.p,ef=q_(n/p,p)-1,cont=Math.exp(n)-1;$("#re-p").value=String(p);
+  $("#re-stats").innerHTML=`<div class="stat"><small>Effective annual rate</small><b>${P2(ef)}</b><small>quoted ${RE.n}% · ${({1:"annual",2:"half-yearly",4:"quarterly",12:"monthly",365:"daily"})[p]}</small></div><div class="stat"><small>Interest on ${inr(RE.a)} in a year</small><b>${inr(RE.a*ef)}</b><small>at the quoted rate: ${inr(RE.a*n)}</small></div><div class="stat"><small>Ceiling: continuous</small><b>${P2(cont)}</b><small>eⁱ − 1</small></div>`;
+  const fr=[[1,"Annually"],[2,"Half-yearly"],[4,"Quarterly"],[12,"Monthly"],[365,"Daily"],[0,"Continuous"]],v=fr.map(f=>f[0]?q_(n/f[0],f[0])-1:cont),lo=n*0.97,hi=cont;
+  $("#re-bars").innerHTML=fr.map((f,i)=>barRow(f[1],(v[i]-lo)/(hi-lo||1),f[0]===p?"var(--brass)":"var(--muted)",P2(v[i]))).join("")+`<small style="color:var(--muted);font-size:12px">Bars start just below the quoted ${RE.n}%. Most of the lift comes from the first few extra compounding periods.</small>`;
+  $("#re-steps").innerHTML=`<div><b>i</b> = (1 + i<sup>(p)</sup> ÷ p)<sup>p</sup> − 1 = (1 + ${RE.n}% ÷ ${p})<sup>${p}</sup> − 1 = ${q_(n/p,p).toFixed(6)} − 1 = <b>${P2(ef)}</b></div><div>Excel: <b>=EFFECT(${RE.n}%, ${p})</b> · and back: =NOMINAL(${P2(ef,4)}, ${p}) = ${RE.n}%</div>${Math.abs(RE.n-12.5)<1e-9&&p===12?`<div style="color:var(--ok)">Matches Practice Illustration 2.1: 13.24%.</div>`:""}`}
+putIn(REM,RE);bindIn(REM,RE,"re",calcRE);$("#re-p").addEventListener("change",e=>{RE.p=+e.target.value;store.set("re",RE);calcRE()});calcRE();
+/* Flat */
+let RL=Object.assign({p:100000,f:14.5,y:5},store.get("rl",{}));const RLM={"rl-p":"p","rl-f":"f","rl-y":"y"};
+function calcRL(){const P=RL.p,f=RL.f/100,n=Math.max(1,Math.round(RL.y*12)),I=P*f*n/12,emi=(P+I)/n,rule=RL.f*2*n/(n+1),i=xRATE(n,-emi,P,0,0),apr=i*12,ear=q_(i,12)-1,honest=-xPMT(f/12,n,P,0,0);
+  $("#rl-stats").innerHTML=`<div class="stat"><small>EMI · total interest</small><b>${inr(emi)}</b><small>${inr(I)} interest on ${inr(P)}</small></div><div class="stat"><small>Rule of thumb 2Fn ÷ (n+1)</small><b>${rule.toFixed(2)}%</b><small>the book's “effective rate”</small></div><div class="stat"><small>True rate (RATE × 12)</small><b style="color:var(--bad)">${P2(apr)}</b><small>effective annual ${P2(ear)}</small></div>`;
+  const bal=[P];let B=P;for(let k=1;k<=n;k++){B=B*(1+i)-emi;bal.push(Math.max(0,B))}
+  lineChart2($("#rl-chart"),[{pts:[[0,P],[n,P]],c:"var(--bad)",w:3},{pts:bal.map((b,k)=>[k,b]),c:"var(--ok)",w:3}],{yf:yM,label:"Principal charged versus principal outstanding",xstep:12,xf:x=>x?"m"+x:"0",h:220,y0:0});
+  const yrs=Math.ceil(n/12);let rows="";for(let y=0;y<yrs;y++){const a=y*12,b=Math.min(n,a+12),avg=bal.slice(a,b).reduce((s,v)=>s+v,0)/(b-a),ch=P*f*(b-a)/12;rows+=`<tr><td class="n">Year ${y+1}</td><td class="n">${inr(avg)}</td><td class="n">${inr(ch)}</td><td class="n"><b>${P2(ch/avg*12/(b-a),1)}</b></td></tr>`}
+  $("#rl-tbl").innerHTML=`<thead><tr><th>Year</th><th>Average principal outstanding</th><th>Flat interest charged</th><th>Charged ÷ outstanding, a year</th></tr></thead><tbody>${rows}</tbody>`;
+  $("#rl-note").innerHTML=`A reducing-balance loan at the quoted ${RL.f}% would cost an EMI of <b>${inr(honest)}</b> and total interest of <b>${inr(honest*n-P)}</b>, against ${inr(I)} under the flat rate. The flat rate's real cost is about ${(apr/f).toFixed(2)}× the quoted figure, and the rule of thumb overstates it a little: ${rule.toFixed(2)}% against a true ${P2(apr)}. In Excel: <b>=RATE(${n}, −${nf(emi,2)}, ${nf(P)})×12</b>.`;
+  $("#rl-cmt").innerHTML=C("flat")}
+putIn(RLM,RL);bindIn(RLM,RL,"rl",calcRL);calcRL();
+/* Rules */
+let RU=Object.assign({r:8,a:25,e:65,d:5},store.get("ru",{}));const RUM={"ru-a":"a","ru-e":"e","ru-d":"d"};
+function calcRU(){const r=RU.r/100,ex=Math.log(2)/Math.log(1+r),r72=72/RU.r,r69=69/RU.r+0.35,co=69.3/RU.r;$("#ru-rv").textContent=RU.r.toFixed(1)+"%";$("#ru-r").value=RU.r;
+  const yrs=Math.max(0,RU.e-RU.a),y45=Math.max(0,RU.e-45),need=Math.pow(2,1/Math.max(.1,RU.d))-1;
+  $("#ru-stats").innerHTML=`<div class="stat"><small>Exact doubling time</small><b>${ex.toFixed(2)} yrs</b><small>ln 2 ÷ ln(1 + r)</small></div><div class="stat"><small>Rule of 72 · Rule of 69</small><b>${r72.toFixed(2)} · ${r69.toFixed(2)}</b><small>errors ${(r72-ex>=0?"+":"−")+Math.abs(r72-ex).toFixed(2)} · ${(r69-ex>=0?"+":"−")+Math.abs(r69-ex).toFixed(2)} yrs</small></div><div class="stat"><small>Doubling cycles, age ${RU.a} → ${RU.e}</small><b>${(yrs/ex).toFixed(1)}</b><small>×${nf(q_(r,yrs),1)} · from 45: ${(y45/ex).toFixed(1)} cycles, ×${nf(q_(r,y45),1)}</small></div>`;
+  const xs=[];for(let x=2;x<=30;x+=0.5)xs.push(x);const E=x=>Math.log(2)/Math.log(1+x/100);
+  lineChart2($("#ru-chart"),[{pts:xs.map(x=>[x,0]),c:"var(--ink)",dash:1},{pts:xs.map(x=>[x,(72/x-E(x))*12]),c:"var(--brass)",w:3},{pts:xs.map(x=>[x,(69/x+0.35-E(x))*12]),c:"var(--info)",w:3},{pts:[[RU.r,(72/RU.r-ex)*12]],c:"var(--brass)",dots:1}],{yf:v=>(v>0?"+":"")+v.toFixed(0)+" mo",label:"Rule error in months against the exact doubling time",xstep:4,xf:x=>x+"%",h:220});
+  $("#ru-steps").innerHTML=`<div>Error of each rule in <b>months</b> across rates (chart). The Rule of 72 is closest near 8%; the Rule of 69 + 0.35 stays within about a month from 2% to 20%.</div><div><b>At ${RU.r.toFixed(1)}%:</b> 72 ÷ ${RU.r.toFixed(1)} = ${r72.toFixed(2)} · 69 ÷ ${RU.r.toFixed(1)} + 0.35 = ${r69.toFixed(2)} · exact ${ex.toFixed(3)} · continuous compounding 69.3 ÷ r = ${co.toFixed(2)}</div><div><b>To double in ${RU.d} years:</b> Rule of 72 says ${(72/RU.d).toFixed(2)}%; exact 2<sup>1/${RU.d}</sup> − 1 = <b>${P2(need)}</b></div><div><b>TP5:</b> at 4% → 72 ÷ 4 = 18 years (exact ${E(4).toFixed(2)}); at 12% → 6 years (exact ${E(12).toFixed(2)}). At 7.2%, money doubles every 10 years: 4 cycles (×16) from 25 to 65, only 2 (×4) from 45.</div>`;
+  $("#ru-cmt").innerHTML=C("r69")}
+putIn(RUM,RU);bindIn(RUM,RU,"ru",calcRU);$("#ru-r").addEventListener("input",e=>{RU.r=+e.target.value;store.set("ru",RU);calcRU()});calcRU();
+setRT(rtK);
+
+/* ================= TVM WORKBENCH ================= */
+const TVP={
+ fd:["Case 2.5.1 · Ashwin's FD, ₹5 lakh, 2 years at 7.5%","FV",{r:7.5,m:1,y:2,t:0,pmt:0,pv:-500000,fv:0},"₹5,77,812.50","fd"],
+ fdq:["Case 2.5.1 · the same FD, compounded quarterly","FV",{r:7.5,m:4,y:2,t:0,pmt:0,pv:-500000,fv:0},null,"fd"],
+ sip:["Case 2.5.2 · Ashwin's ₹2 lakh a year to age 60","FV",{r:11,m:1,y:24,t:0,pmt:-200000,pv:0,fv:0},"₹2,04,34,830.14","sip"],
+ exp:["Case 2.5.2 · ₹4.8 lakh of expenses, inflated to 60","FV",{r:5,m:1,y:24,t:0,pmt:0,pv:-480000,fv:0},null,"sip"],
+ trust:["Case 2.5.3 · Trust Bank EMI (end of month)","PMT",{r:10,m:12,y:5,t:0,pmt:0,pv:800000,fv:0},"₹16,997.64","car1"],
+ fortune:["Case 2.5.3 · Fortune Bank EMI (beginning)","PMT",{r:10,m:12,y:5,t:1,pmt:0,pv:800000,fv:0},"₹16,857.16","car2"],
+ manan:["Case 2.5.4 · Manan's ₹2.4 lakh a year at 60","FV",{r:5,m:1,y:30,t:1,pmt:0,pv:-240000,fv:0},"₹10,37,266.17",null],
+ house:["Case 2.5.5 · Monthly saving for a ₹70 lakh down payment","PMT",{r:12,m:12,y:5,t:1,pmt:0,pv:0,fv:7000000},"₹84,862.51",null],
+ a1:["Case 2.5.6 step 1 · Aamir's ₹2 lakh need at 65","FV",{r:3,m:1,y:25,t:0,pmt:0,pv:-200000,fv:0},"₹4,18,755.59",null],
+ a2:["Case 2.5.6 step 2 · corpus at 65 (book: 2.91%, end of year)","PV",{r:2.91,m:1,y:10,t:0,pmt:-418755.59,pv:0,fv:0},"₹35,88,533","aamir"],
+ a2d:["Case 2.5.6 step 2 · as an annuity due at the exact 2.9126%","PV",{r:2.9126213592,m:1,y:10,t:1,pmt:-418755.59,pv:0,fv:0},null,"aamir"],
+ a3:["Case 2.5.6 step 3 · Aamir's investment today","PV",{r:6,m:1,y:25,t:0,pmt:0,pv:0,fv:3588533},"₹8,36,123",null],
+ disc:["§2.4.2 · ₹1 lakh in 3 years, discounted at 8%","PV",{r:8,m:1,y:3,t:0,pmt:0,pv:0,fv:100000},"₹79,383",null],
+ fva:["§2.4.3.1 · FVA: ₹100 a year, 5 years, 10%","FV",{r:10,m:1,y:5,t:0,pmt:-100,pv:0,fv:0},"₹610.51",null],
+ fvad:["§2.4.3.1 · FVA as an annuity due","FV",{r:10,m:1,y:5,t:1,pmt:-100,pv:0,fv:0},"₹671.56",null],
+ pva:["§2.4.3.2 · PVA: ₹100 a year, 5 years, 10%","PV",{r:10,m:1,y:5,t:0,pmt:100,pv:0,fv:0},"₹379.08","fig27"],
+ pvad:["§2.4.3.2 · PVA as an annuity due","PV",{r:10,m:1,y:5,t:1,pmt:100,pv:0,fv:0},"₹416.99","fig27"],
+ struct:["§2.2.1 · Return implied by ₹10 lakh → ₹15 lakh in 5 years","RATE",{r:0,m:1,y:5,t:0,pmt:0,pv:-1000000,fv:1500000},null,null],
+ dbl:["§2.3.6 · Years to double at 8%","NPER",{r:8,m:1,y:0,t:0,pmt:0,pv:-1,fv:2},null,"r69"],
+ q1:["MCQ 1 · ₹2 crore in 30 years at 7%, monthly","PMT",{r:7,m:12,y:30,t:0,pmt:0,pv:0,fv:20000000},"≈ ₹16,400 (c)",null],
+ q11:["MCQ 11 · Withdrawal from ₹2 crore, beginning of year","PMT",{r:6,m:1,y:30,t:1,pmt:0,pv:-20000000,fv:0},"₹13,70,734 (d)","mcq11"],
+ tp3:["TP3 · ₹31,200 a year for 40 years at 9%","FV",{r:9,m:1,y:40,t:0,pmt:-31200,pv:0,fv:0},null,"tpq"],
+ tp6:["TP6 · Rahul: ₹1 lakh at the start of each year, 20 years, 8%","FV",{r:8,m:1,y:20,t:1,pmt:-100000,pv:0,fv:0},null,null]
+};
+let TV=Object.assign({fn:"FV",pre:"fd"},TVP.fd[2],store.get("tvm",{}));
+const TVM_={"tv-r":"r","tv-y":"y","tv-pmt":"pmt","tv-pv":"pv","tv-fv":"fv"};const SOLVE={FV:"tv-fv",PV:"tv-pv",PMT:"tv-pmt",RATE:"tv-r",NPER:"tv-y"};
+$("#tv-pre").innerHTML=`<option value="">Custom inputs</option>`+Object.entries(TVP).map(([k,p])=>`<option value="${k}">${esc(p[0])}</option>`).join("");
+const sv=v=>{const a=Math.abs(v);return(v<0?"-":"")+(Number.isInteger(+a.toFixed(2))?String(Math.round(a)):a.toFixed(2))};
+function tvPut(){Object.entries(TVM_).forEach(([id,k])=>{const el=$("#"+id);if(document.activeElement!==el)el.value=String(+(+TV[k]).toFixed(k==="r"?6:2))});$("#tv-m").value=String(TV.m);$("#tv-t").value=String(TV.t);$("#tv-pre").value=TV.pre||"";segSet("#tv-fn",TV.fn);Object.values(SOLVE).forEach(id=>$("#"+id).disabled=SOLVE[TV.fn]===id)}
+function calcTV(){const m=+TV.m,t=+TV.t,fn=TV.fn;let r=TV.r/100/m,n=TV.y*m,{pmt,pv,fv}=TV,out,lbl,sub="";
+  const rt=m>1?`${+(+TV.r).toFixed(4)}%/${m}`:`${+(+TV.r).toFixed(4)}%`,nt=m>1?`${+(+TV.y).toFixed(2)}*${m}`:`${+(+TV.y).toFixed(2)}`;let args,bargs;
+  if(fn==="FV"){out=xFV(r,n,pmt,pv,t);fv=out;lbl="FV · value at the end";args=[rt,nt,sv(pmt),sv(pv),t]}
+  else if(fn==="PV"){out=xPV(r,n,pmt,fv,t);pv=out;lbl="PV · value today";args=[rt,nt,sv(pmt),sv(fv),t]}
+  else if(fn==="PMT"){out=xPMT(r,n,pv,fv,t);pmt=out;lbl=`PMT · each ${m===12?"month":m===1?"year":"period"}`;args=[rt,nt,sv(pv),sv(fv),t]}
+  else if(fn==="RATE"){r=xRATE(n,pmt,pv,fv,t);out=r*m;lbl="RATE · annual";args=[nt,sv(pmt),sv(pv),sv(fv),t];sub=m>1?`${P2(r,4)} a period × ${m}; effective ${P2(q_(r,m)-1)}`:""}
+  else{n=xNPER(r,pmt,pv,fv,t);out=n/m;lbl="NPER · years";args=[rt,sv(pmt),sv(pv),sv(fv),t];sub=m>1?`${nf(n,2)} periods`:""}
+  const money=["FV","PV","PMT"].includes(fn);
+  $("#tv-lbl").textContent=lbl;$("#tv-out").textContent=!isFinite(out)?"No solution":money?rs2(out):fn==="RATE"?P2(out,3):nf(out,3)+" years";$("#tv-out").style.color=money&&out<0?"var(--bad)":"";
+  $("#tv-sub").textContent=sub||(money?(out<0?"Negative: money the client pays out (invests or repays).":"Positive: money the client receives."):"");
+  $("#tv-xl").textContent=`=${fn}(${args.join(", ")})`;
+  const neg=a=>a.map((x,i)=>i===2||i===3?(x.startsWith("-")?x.slice(1):x==="0"?"0":"-"+x):x);
+  $("#tv-bk").textContent=money&&isFinite(out)?(out<0?`=-${fn}(${args.join(", ")}) → ${rs2(-out).replace("−","")}`:`=-${fn}(${neg(args).join(", ")}) → ${rs2(out)}`):"RATE and NPER need one money input negative, as here";
+  const ok=isFinite(out)&&isFinite(r)&&isFinite(n)&&n>0;
+  if(ok){const N=Math.ceil(n-1e-9),pts=[[0,Math.abs(pv)]],raw=[[0,Math.abs(pv)]];let B=pv,yrI=0,yrP=0,rows="",cash=pv,tin=0,tout=0;if(pv<0)tout-=pv;else tin+=pv;
+    for(let k=1;k<=N;k++){const b0=B;B=t?(B+pmt)*(1+r):B*(1+r)+pmt;cash+=pmt;if(pmt<0)tout-=pmt;else tin+=pmt;yrI+=B-b0-pmt;yrP+=pmt;
+      if(k%m===0||k===N){pts.push([k/m,Math.abs(B)]);raw.push([k/m,Math.abs(cash)]);if(N/m<=60)rows+=`<tr><td class="n">${Math.ceil(k/m)}</td><td class="n">${inr(yrP)}</td><td class="n">${inr(yrI)}</td><td class="n">${inr(B)}</td></tr>`;yrI=0;yrP=0}}
+    if(fv<0)tout-=fv;else tin+=fv;const loan=pv*pmt<0||pv*fv<0&&!pmt;const intr=pv+pmt*n+fv;
+    $("#tv-lg2").hidden=!!(pv&&pmt&&pv*pmt<0);lineChart2($("#tv-chart"),[...(pv&&pmt&&pv*pmt<0?[]:[{pts:raw,c:"var(--muted)",dash:1}]),{pts,c:"var(--brass)",w:3,dots:pts.length<=26}],{yf:yM,label:"Balance over time",xstep:N/m>20?5:N/m>10?2:1,h:230,y0:0});
+    $("#tv-tbl").innerHTML=`<thead><tr><th>Year</th><th>pmt in the year</th><th>Interest in the year</th><th>Balance at year-end (Excel sign)</th></tr></thead><tbody>${rows}</tbody>`;
+    $("#tv-stats").innerHTML=`<div class="stat"><small>Total paid out</small><b>${inr(tout)}</b></div><div class="stat"><small>Total received</small><b>${inr(tin)}</b></div><div class="stat"><small>${intr>=0?"Interest earned":"Interest paid"}</small><b style="color:${intr>=0?"var(--ok)":"var(--bad)"}">${inr(Math.abs(intr))}</b></div>`;
+    const P=TVP[TV.pre];let note=P&&P[3]?`<b>Matches the book:</b> ${P[3]}. `:"";
+    if(money&&pmt&&fn!=="PMT"){const alt=fn==="FV"?xFV(r,n,pmt,pv,1-t):xPV(r,n,pmt,fv,1-t);note+=`With type ${1-t} (${t?"end":"beginning"} of period) the answer would be ${rs2(alt)}: a difference of ${inr(Math.abs(alt-out))}, because each payment ${t?"loses":"gains"} one period of growth (× ${(1+r).toFixed(4)}). `}
+    if(fn==="PMT"){const alt=xPMT(r,n,pv,fv,1-t);note+=`With type ${1-t} the payment would be ${rs2(alt)}. `}
+    if(TV.pre==="tp6"){const o=xFV(r,n,pmt,pv,0);note=`Rahul (beginning): <b>${rs2(out)}</b>; Priya (end): <b>${rs2(o)}</b>. Rahul ends ${inr(out-o)} ahead with the same ₹20 lakh invested: each instalment simply works one year longer. Timing alone is worth 8% of the corpus. `}
+    if(TV.pre==="struct")note=`₹10 lakh must earn <b>${P2(out)}</b> a year to become ₹15 lakh in 5 years, against the FD's 7%. Is 1.45 points a year enough for the issuer, product and liquidity risk? `;
+    if(TV.pre==="fdq")note=`Quarterly compounding adds ${inr(out-577812.5)} over the book's annual figure of ₹5,77,812.50 (effective ${P2(q_(.075/4,4)-1)} a year). `;
+    if(TV.pre==="dbl")note=`Exact: <b>${nf(out,3)} years</b>. Rule of 72: 9.00; Rule of 69: 8.975. `;
+    if(TV.pre==="tp3")note=`Skipping one ₹600 coffee a week becomes <b>${rs2(out)}</b> in 40 years, from ₹12,48,000 put in. `;
+    if(loan&&fn==="PMT")note+=`Total of all payments ${inr(Math.abs(pmt)*n)} for ${inr(Math.abs(pv))} borrowed. `;
+    $("#tv-note").innerHTML=note||"Excel's identity balances to zero: what goes in, grown at the rate, equals what comes out.";}
+  else{$("#tv-chart").innerHTML="";$("#tv-tbl").innerHTML="";$("#tv-stats").innerHTML="";$("#tv-note").innerHTML="No solution with these signs. Money paid out and money received need opposite signs, as in Excel."}
+  const P=TVP[TV.pre];$("#tv-cmt").innerHTML=P&&P[4]?C(P[4]):"";store.set("tvm",TV)}
+function loadTV(k){const P=TVP[k];if(!P)return;Object.assign(TV,P[2],{fn:P[1],pre:k});tvPut();calcTV()}
+Object.entries(TVM_).forEach(([id,k])=>$("#"+id).addEventListener("input",e=>{TV[k]=parse(e.target.value);TV.pre="";$("#tv-pre").value="";calcTV()}));
+$("#tv-m").addEventListener("change",e=>{TV.m=+e.target.value;TV.pre="";tvPut();calcTV()});$("#tv-t").addEventListener("change",e=>{TV.t=+e.target.value;TV.pre="";tvPut();calcTV()});
+$("#tv-pre").addEventListener("change",e=>{if(e.target.value)loadTV(e.target.value)});
+$("#tv-fn").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;/* keep the solved value as an input */const m=+TV.m,r=TV.r/100/m,n=TV.y*m;
+  if(TV.fn==="FV")TV.fv=xFV(r,n,TV.pmt,TV.pv,TV.t);else if(TV.fn==="PV")TV.pv=xPV(r,n,TV.pmt,TV.fv,TV.t);else if(TV.fn==="PMT")TV.pmt=xPMT(r,n,TV.pv,TV.fv,TV.t);else if(TV.fn==="RATE"){const x=xRATE(n,TV.pmt,TV.pv,TV.fv,TV.t);if(isFinite(x))TV.r=x*m*100}else{const x=xNPER(r,TV.pmt,TV.pv,TV.fv,TV.t);if(isFinite(x))TV.y=x/m}
+  TV.fn=b.dataset.v;tvPut();calcTV()});
+tvPut();calcTV();
+
+/* ================= GENERIC MINI-LAB (Case Studio, Decision Desk) ================= */
+function mountLab(tabs,body,DEF,key){let st=Object.assign({k:Object.keys(DEF)[0],v:{}},store.get(key,{}));if(!DEF[st.k])st.k=Object.keys(DEF)[0];
+  $(tabs).innerHTML=Object.entries(DEF).map(([k,d])=>`<button class="step" role="tab" data-mk="${k}" style="font:inherit;color:inherit"><span class="mono">${d.tab[0]}</span><b>${d.tab[1]}</b><small style="color:var(--muted);font-size:12px">${d.tab[2]}</small></button>`).join("");
+  const dflt=k=>Object.fromEntries(DEF[k].f.map(f=>[f[0],f[2]]));const vals=k=>Object.assign(dflt(k),st.v[k]||{});const id=x=>`${key}-${x}`;
+  function render(){const k=st.k,d=DEF[k],v=vals(k);$$(tabs+" .step").forEach(b=>{const on=b.dataset.mk===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+    const fld=f=>f[3]==="s"?`<div class="field"><label for="${id(f[0])}">${f[1]}</label><select id="${id(f[0])}" data-f="${f[0]}">${f[4].map(o=>`<option value="${o[0]}"${String(v[f[0]])===String(o[0])?" selected":""}>${o[1]}</option>`).join("")}</select></div>`:`<div class="field"><label for="${id(f[0])}">${f[1]}</label><input id="${id(f[0])}" data-f="${f[0]}" inputmode="${f[3]==="m"?"numeric":"decimal"}" value="${f[3]==="m"?fmt(v[f[0]]):v[f[0]]}"></div>`;
+    const rows=[];for(let i=0;i<d.f.length;){const a=d.f[i],b=d.f[i+1];if(b&&!a[5]&&!b[5]){rows.push(`<div class="field-row">${fld(a)}${fld(b)}</div>`);i+=2}else{rows.push(fld(a));i++}}
+    $(body).innerHTML=`<div class="card" style="display:grid;gap:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div><div class="eyebrow">${d.e}</div><h3 style="font-size:19px;margin-top:4px">${d.t}</h3></div><div class="presets">${Object.entries(d.pre||{}).map(([p,x])=>`<button class="btn sm" data-mp="${p}">${x[0]}</button>`).join("")}<button class="btn sm ghost" data-mp="_">${d.bk?"Book values":"Reset"}</button></div></div>
+      ${d.intro?`<p style="font-size:14.5px">${d.intro}</p>`:""}<div class="dl"><div class="form" style="display:grid;gap:12px">${rows.join("")}</div><div style="display:grid;gap:12px;min-width:0"><div class="grid3" id="${id("st")}"></div><div class="lc"><div id="${id("ch")}"></div><div class="legend" id="${id("lg")}"></div></div></div></div>
+      <div class="steps2" id="${id("sp")}"></div><div class="tbl-wrap" id="${id("tw")}"><table id="${id("tb")}"></table></div><div class="callout" id="${id("nt")}"></div><div id="${id("cm")}"></div></div>`;calc()}
+  function calc(){const k=st.k,d=DEF[k],v=vals(k),R=d.c(v),isB=JSON.stringify(v)===JSON.stringify(dflt(k));
+    $("#"+id("st")).innerHTML=R.st.map(s=>`<div class="stat"><small>${s[0]}</small><b${s[3]?` style="color:${s[3]}"`:""}>${s[1]}</b>${s[2]?`<small>${s[2]}</small>`:""}</div>`).join("");
+    if(R.ch){lineChart2($("#"+id("ch")),R.ch[0],R.ch[1]);$("#"+id("lg")).innerHTML=leg(R.ch[0])}else{$("#"+id("ch")).innerHTML="";$("#"+id("lg")).innerHTML=""}
+    $("#"+id("sp")).innerHTML=R.sp.map(x=>`<div>${x}</div>`).join("");
+    $("#"+id("tw")).hidden=!R.tb;if(R.tb)$("#"+id("tb")).innerHTML=`<thead><tr>${R.tb[0].map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${R.tb[1].map(r=>`<tr>${r.map(c=>`<td class="n">${c}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    $("#"+id("nt")).innerHTML=(isB&&d.bk?`<b>Matches the book:</b> ${d.bk}. `:"")+R.nt;$("#"+id("cm")).innerHTML=(R.cm||[]).map(C).join("")}
+  $(tabs).addEventListener("click",e=>{const b=e.target.closest("[data-mk]");if(b){st.k=b.dataset.mk;store.set(key,st);render()}});
+  $(body).addEventListener("input",e=>{const el=e.target.closest("[data-f]");if(!el)return;const f=DEF[st.k].f.find(x=>x[0]===el.dataset.f);st.v[st.k]=Object.assign(vals(st.k),{[f[0]]:f[3]==="s"?(typeof f[2]==="number"?+el.value:el.value):parse(el.value)});store.set(key,st);calc()});
+  $(body).addEventListener("focusout",e=>{const el=e.target.closest("input[data-f]");if(el&&el.inputMode==="numeric")el.value=fmt(parse(el.value))});
+  $(body).addEventListener("click",e=>{const b=e.target.closest("[data-mp]");if(!b)return;const p=b.dataset.mp;if(p==="_")delete st.v[st.k];else st.v[st.k]=Object.assign(dflt(st.k),DEF[st.k].pre[p][1]);store.set(key,st);render()});
+  render();return{set(k,p){st.k=k;if(p==="_")delete st.v[k];else if(p)st.v[k]=Object.assign(dflt(k),DEF[k].pre[p][1]);store.set(key,st);render()}}}
+const xs=(a,b,s)=>{const o=[];for(let x=a;x<=b+1e-9;x+=s)o.push(+x.toFixed(6));return o};
+
+/* ================= CASE STUDIO ================= */
+const CASES={
+ c1:{tab:["Case 2.5.1","Ashwin's FD","Lump sum · FV"],e:"Case 2.5.1 · onetime investment",t:"How much will ₹5 lakh in a 2-year FD become?",bk:"FV = ₹5,77,812.50 with annual compounding",
+  f:[["p","Deposit (₹)",500000,"m"],["r","Interest rate % a year",7.5,"p"],["n","Years",2,"p"],["c","Compounding",1,"s",[[1,"Annually (Excel, as in the book)"],[2,"Half-yearly"],[4,"Quarterly (most bank FDs)"],[12,"Monthly"]]]],
+  c:v=>{const c=+v.c,r=v.r/100,fv=v.p*q_(r/c,v.n*c),fa=v.p*q_(r,v.n),ys=xs(0,v.n,v.n>10?1:v.n>4?0.5:0.25);
+   return{st:[["Maturity value",rs2(fv)],["Interest earned",inr(fv-v.p),`effective ${P2(q_(r/c,c)-1)} a year`,"var(--ok)"],["Versus annual compounding",(fv-fa>=0?"+":"−")+inr(Math.abs(fv-fa)).replace("−",""),c===1?"this is the annual figure":"extra from compounding"]],
+    ch:[[{pts:ys.map(t=>[t,v.p*q_(r,t)]),c:"var(--muted)",dash:1,n:"Annual compounding"},{pts:ys.map(t=>[t,v.p*q_(r/c,Math.floor(t*c+1e-9))]),c:"var(--brass)",w:3,n:"Your compounding (steps at each credit)"}],{yf:yM,label:"Deposit value over time",xstep:v.n>10?2:v.n>4?1:0.5,h:220}],
+    sp:[`Excel: <b>=FV(${v.r}%${c>1?"/"+c:""}, ${v.n}${c>1?"*"+c:""}, 0, -${nf(v.p)}, 0)</b> = ${rs2(fv)}`,`Formula: ${nf(v.p)} × (1 + ${v.r}%${c>1?" ÷ "+c:""})<sup>${v.n*c}</sup> = ${nf(v.p)} × ${q_(r/c,v.n*c).toFixed(6)}`],
+    nt:`The <i>type</i> argument makes no difference to a single cash flow. Ashwin's FD interest is taxable at his slab rate, so the post-tax yield is lower; and at 7.5% against 5% inflation his real return is only ${P2(1.075/1.05-1)}.`,cm:["fd"]}}},
+ c2:{tab:["Case 2.5.2","Ashwin's SIP","Annuity · FV"],e:"Case 2.5.2 · recurring investment",t:"Retirement corpus at 60, and what expenses will be by then",bk:"FV = ₹2,04,34,830.14",
+  f:[["a","Invested each year (₹)",200000,"m"],["r","Expected return %",11,"p"],["age","Age now",36,"p"],["ret","Retire at",60,"p"],["e","Household expenses a month, today (₹)",40000,"m"],["i","Inflation %",5,"p"],["t","Timing",0,"s",[[0,"End of each year (book)"],[1,"Beginning of each year"]],1]],
+  c:v=>{const n=Math.max(1,v.ret-v.age),r=v.r/100,t=+v.t,fv=xFV(r,n,-v.a,0,t),e60=v.e*12*q_(v.i/100,n),ys=xs(0,n,1);
+   return{st:[["Corpus at "+v.ret,cr(fv),`${inr(v.a*n)} invested over ${n} years`],["Expenses at "+v.ret+", a year",cr(e60),`today ${inr(v.e*12)} a year`,"var(--bad)"],["Corpus ÷ yearly expenses",(fv/e60).toFixed(1)+" years","before returns and further inflation"]],
+    ch:[[{pts:ys.map(y=>[v.age+y,v.a*y]),c:"var(--muted)",dash:1,n:"Amount invested"},{pts:ys.map(y=>[v.age+y,xFV(r,y,-v.a,0,t)]),c:"var(--brass)",w:3,n:"Corpus"}],{yf:yM,label:"Corpus build-up",xstep:n>20?4:2,h:230,y0:0}],
+    sp:[`Q1 · Excel: <b>=FV(${v.r}%, ${n}, -${nf(v.a)}, 0, ${t})</b> = ${rs2(fv)}`,`Q2 · Excel: <b>=FV(${v.i}%, ${n}, 0, -${nf(v.e*12)}, 0)</b> = ${rs2(e60)} a year (${inr(e60/12)} a month)`],
+    nt:`Of the corpus, only ${P2(v.a*n/fv,0)} is Ashwin's own money; the rest is compounding. The last contributions barely grow, the first ones grow ${q_(r,n-1).toFixed(1)}-fold.`,cm:["sip"]}}},
+ c3:{tab:["Case 2.5.3","Yugam's car loan","Annuity due · PMT"],e:"Case 2.5.3 · ordinary annuity vs annuity due",t:"Trust Bank or Fortune Bank?",bk:"EMIs ₹16,997.64 and ₹16,857.16; total interest ₹2,19,858.15 and ₹2,11,429.57",
+  f:[["pr","Car price (₹)",1000000,"m"],["dn","Down payment %",20,"p"],["r","Loan rate % a year",10,"p"],["y","Tenure (years)",5,"p"],["o","What Yugam's own money earns % a year",6,"p",null,1]],
+  c:v=>{const L=v.pr*(1-v.dn/100),n=Math.round(v.y*12),r=v.r/100/12,e0=-xPMT(r,n,L,0,0),e1=-xPMT(r,n,L,0,1),i0=e0*n-L,i1=e1*n-L,pvc=(o,t)=>(t?e1:e0)*ann(o/1200,n)*(t?1+o/1200:1),d=pvc(v.o,0)-pvc(v.o,1);
+   return{st:[["Trust Bank · end",rs2(e0),`total interest ${inr(i0)}`],["Fortune Bank · beginning",rs2(e1),`total interest ${inr(i1)}`],[`Cost today at your ${v.o}%`,Math.abs(d)<1?"Equal":(d>0?"Fortune":"Trust")+" cheaper",`by ${inr(Math.abs(d))} in present value`,Math.abs(d)<1?"":"var(--ok)"]],
+    ch:[[{pts:xs(0,20,0.5).map(o=>[o,0]),c:"var(--ink)",dash:1},{pts:xs(0,20,0.5).map(o=>[o,pvc(o,0)-pvc(o,1)]),c:"var(--brass)",w:3,n:"PV(Trust) − PV(Fortune): above zero, Fortune is cheaper"},{pts:[[v.o,d]],c:"var(--info)",dots:1,n:"Your rate"}],{yf:yM,label:"Present-value advantage of Fortune Bank by opportunity rate",xstep:2,xf:x=>x+"%",h:220}],
+    sp:[`Loan = ${nf(v.pr)} × (1 − ${v.dn}%) = <b>${nf(L)}</b>`,`Trust: <b>=PMT(${v.r}%/12, ${v.y}*12, ${nf(L)}, 0, 0)</b> → ${rs2(-e0)} · Fortune: <b>=PMT(${v.r}%/12, ${v.y}*12, ${nf(L)}, 0, 1)</b> → ${rs2(-e1)}`,`Fortune's EMI = Trust's ÷ (1 + ${(r*100).toFixed(4)}%). At the loan's own ${v.r}%, both streams are worth exactly ${inr(L)} today.`],
+    tb:[["","EMI","Payments","Total interest","PV at your "+v.o+"%"],[["Trust Bank",rs2(e0),inr(e0*n),inr(i0),inr(pvc(v.o,0))],["Fortune Bank",rs2(e1),inr(e1*n),inr(i1),inr(pvc(v.o,1))]]],
+    nt:v.o<v.r?`Yugam's money earns less than the loan costs, so paying each EMI a month early is a good use of cash: <b>Fortune Bank</b> is cheaper by ${inr(d)} today. The book's conclusion holds, but for this reason, not because total interest is lower.`:v.o>v.r?`Yugam's money earns more than the loan rate, so he should pay as late as possible: <b>Trust Bank</b> is cheaper by ${inr(-d)} today, even though its total interest is higher.`:`At exactly the loan rate the two offers are worth the same; the ${inr(i0-i1)} interest gap is only the timing of payments.`,cm:["car2","car1"]}}},
+ c4:{tab:["Case 2.5.4","Manan's expenses","Inflation · FV"],e:"Case 2.5.4 · post-retirement expenditure",t:"What will today's lifestyle cost when Manan retires?",bk:"₹10,37,266.17 a year at 60",
+  f:[["e","Monthly household expenses today (₹)",20000,"m"],["i","Inflation %",5,"p"],["age","Age now",30,"p"],["ret","Retire at",60,"p"],["s","Monthly salary today (₹)",28000,"m"],["life","Plan to age",85,"p"]],
+  c:v=>{const n=Math.max(0,v.ret-v.age),i=v.i/100,a0=v.e*12,ar=a0*q_(i,n),al=a0*q_(i,Math.max(0,v.life-v.age)),ys=xs(v.age,v.life,1);
+   return{st:[["Annual expenses at "+v.ret,rs2(ar),`${inr(ar/12)} a month`,"var(--bad)"],["At "+v.life,cr(al),"if inflation persists"],["Today's savings rate",P2((v.s-v.e)/v.s,0),`${inr(v.s-v.e)} of ${inr(v.s)} a month`]],
+    ch:[[{pts:ys.map(a=>[a,a0*q_(i,a-v.age)]),c:"var(--bad)",w:3,n:"Annual expenses, same lifestyle"},{pts:[[v.ret,0],[v.ret,ar]],c:"var(--line)",dash:1}],{yf:yM,label:"Annual expenses by age",xstep:5,h:220,y0:0}],
+    sp:[`Annual expenditure = ${nf(v.e)} × 12 = <b>${nf(a0)}</b>`,`Excel: <b>=FV(${v.i}%, ${n}, 0, -${nf(a0)}, 1)</b> = ${rs2(ar)} · the multiplier (1.0${v.i})<sup>${n}</sup> = ${q_(i,n).toFixed(4)}`],
+    nt:`At ${v.i}% inflation prices double about every ${(72/v.i).toFixed(1)} years, so Manan's ₹${nf(v.e)} a month becomes ${inr(ar/12)} by ${v.ret}. Type 0 or 1 makes no difference here: there is no pmt.`}}},
+ c5:{tab:["Case 2.5.5","Home goal","Goal · PMT"],e:"Case 2.5.5 · goal planning",t:"Monthly saving for a down payment in five years",bk:"₹84,862.51 a month, saved at the beginning of each month",
+  f:[["pr","House price in 5 years (₹)",30000000,"m"],["dn","Down payment %",20,"p"],["oc","Brokerage and other costs (₹)",1000000,"m"],["y","Years to goal",5,"p"],["r","Return on savings %",12,"p"],["t","Timing",1,"s",[[1,"Beginning of month (book)"],[0,"End of month"]]],["inc","Household income a year (₹)",2500000,"m",null,1]],
+  c:v=>{const g=v.pr*v.dn/100+v.oc,n=Math.round(v.y*12),r=v.r/1200,t=+v.t,p=-xPMT(r,n,0,g,t),alt=-xPMT(r,n,0,g,1-t),ms=xs(0,n,n>60?12:6);
+   return{st:[["Goal: down payment + costs",cr(g)],["Monthly saving",rs2(p),`with type ${1-t}: ${rs2(alt)}`,"var(--brass-ink)"],["Share of gross income",P2(p*12/v.inc,1),`you put in ${cr(p*n)}; growth adds ${cr(g-p*n)}`,p*12/v.inc>0.4?"var(--bad)":""]],
+    ch:[[{pts:ms.map(k=>[k,p*k]),c:"var(--muted)",dash:1,n:"Saved"},{pts:ms.map(k=>[k,Math.abs(xFV(r,k,-p,0,t))]),c:"var(--brass)",w:3,n:"Value of savings"},{pts:[[0,g],[n,g]],c:"var(--ok)",dash:1,n:"Goal"}],{yf:yM,label:"Savings build-up",xstep:12,xf:x=>x?"m"+x:"0",h:220,y0:0}],
+    sp:[`Goal = ${nf(v.pr)} × ${v.dn}% + ${nf(v.oc)} = <b>${nf(g)}</b>`,`Excel: <b>=PMT(${v.r}%/12, ${v.y}*12, 0, -${nf(g)}, ${t})</b> = ${rs2(p)}`],
+    nt:`Saving ${P2(p*12/v.inc,0)} of gross income for ${v.y} years is demanding; after tax and rent it may be most of their surplus. Options: a longer horizon, a cheaper home or a larger loan. The post-purchase EMI on the remaining ${cr(v.pr-v.pr*v.dn/100)} also needs testing.`}}},
+ c6:{tab:["Case 2.5.6","Aamir's retirement","FV → PV → PV"],e:"Case 2.5.6 · retirement planning",t:"How much must Aamir set aside today?",bk:"₹4,18,755.59 need, ₹35,88,533 corpus, ₹8,36,123 today",
+  f:[["need","Yearly need in today's rupees (₹)",200000,"m"],["i","Inflation %",3,"p"],["age","Age now",40,"p"],["ret","Retire at",65,"p"],["end","Plan to age",75,"p"],["r","Return %",6,"p"],["md","Method","book","s",[["book","End of year, 2.91% rounded (book)"],["end","End of year, exact real rate"],["due","Start of year, exact real rate"]],1]],
+  c:v=>{const i=v.i/100,r=v.r/100,n1=Math.max(0,v.ret-v.age),ny=Math.max(1,v.end-v.ret),f1=v.need*q_(i,n1),rr=v.md==="book"?Math.round(((1+r)/(1+i)-1)*1e4)/1e4:(1+r)/(1+i)-1,t=v.md==="due"?1:0,corp=xPV(rr,ny,-f1,0,t),today=corp/q_(r,n1),sip=-xPMT(r/12,n1*12,0,corp,0);
+   let B=corp,w=f1;const pts=[[v.ret,B]],rows=[];for(let k=1;k<=ny;k++){const b0=B;if(t)B=(B-w)*(1+r);else B=B*(1+r)-w;rows.push([v.ret+k-1,inr(w),inr(b0),inr(B)]);pts.push([v.ret+k,B]);w*=1+i}
+   return{st:[["Need in first retirement year",rs2(f1),`FV(${v.i}%, ${n1}) of ${inr(v.need)}`],["Corpus at "+v.ret,inr(corp),`real rate ${P2(rr,v.md==="book"?2:4)}, ${t?"start":"end"} of year`,"var(--brass-ink)"],["Invest today",inr(today),`or about ${inr(sip)} a month as a SIP`,"var(--ok)"]],
+    ch:[[{pts,c:"var(--brass)",w:3,dots:1,n:"Corpus balance, withdrawals rising with inflation"},{pts:xs(v.ret,v.end,1).map(a=>[a,f1*q_(i,a-v.ret)]),c:"var(--bad)",n:"Withdrawal that year"}],{yf:yM,label:"Retirement drawdown",xstep:ny>15?5:1,h:220,y0:0}],
+    sp:[`1 · <b>=FV(${v.i}%, ${n1}, 0, -${nf(v.need)}, 0)</b> = ${rs2(f1)}`,`2 · real rate = (1 + ${v.r}%) ÷ (1 + ${v.i}%) − 1 = ${P2((1+r)/(1+i)-1,4)}${v.md==="book"?" → book rounds to 2.91%":""} · <b>=PV(${P2(rr,v.md==="book"?2:4)}, ${ny}, -${nf(f1,2)}, 0, ${t})</b> = ${inr(corp)}`,`3 · <b>=PV(${v.r}%, ${n1}, 0, -${nf(corp)}, 0)</b> = ${inr(today)}`],
+    tb:[["Age","Withdrawal","Balance at start","Balance at end"],rows],
+    nt:`The table proves the real-rate shortcut: withdrawals rise ${v.i}% a year, the corpus earns ${v.r}%, and the balance ends ${Math.abs(B)<Math.max(500,corp*1e-4)?"at zero":"at "+inr(B)+(v.md==="book"?" (from rounding the rate)":"")}. ${t?"Withdrawing at the start of each year needs a larger corpus than the book's end-of-year assumption.":"Switch the method to “Start of year” to see what it costs if each year's expenses are drawn when the year begins."}`,cm:["aamir"]}}}
+};
+const CS=mountLab("#cs-tabs","#cs-body",CASES,"cases");
+
+/* ================= DECISION DESK ================= */
+const DECIDE={
+ offer:{tab:["§2.2.1 · TP2","Offer vs FD","Lump sum today vs later"],e:"§2.2.1 investment decisions · TP2 lottery",t:"Is the promised amount worth what it costs today?",
+  f:[["a","Amount today (₹)",1000000,"m"],["fd","Safe alternative (FD) %",7,"p"],["pr","Promised total (₹)",1500000,"m"],["y","Over years",5,"p"],["k","Promise paid as","one","s",[["one","One amount at the end"],["ann","Equal yearly instalments"]]],["q","Your required, risk-adjusted rate %",9,"p"]],
+  pre:{book:["§2.2.1 FD vs product",{a:1000000,fd:7,pr:1500000,y:5,k:"one",q:9}],lot:["TP2 lottery: ₹5 cr or ₹10 cr over 30 years",{a:50000000,fd:7,pr:100000000,y:30,k:"ann",q:7}]},
+  c:v=>{const n=Math.max(1,Math.round(v.y)),one=v.k==="one",inst=one?0:v.pr/n,irr=one?Math.pow(v.pr/v.a,1/n)-1:xRATE(n,inst,-v.a,0,0),pvAt=q=>one?v.pr/q_(q,n):inst*ann(q,n),pv=pvAt(v.q/100),fdv=v.a*q_(v.fd/100,n);
+   return{st:[["Return implied by the promise",P2(irr),one?`(${nf(v.pr)} ÷ ${nf(v.a)})^(1/${n}) − 1`:`RATE(${n}, ${nf(inst)}, −${nf(v.a)})`,irr<v.fd/100?"var(--bad)":"var(--ok)"],[`PV of the promise at ${v.q}%`,cr(pv),`${pv>=v.a?"more":"less"} than ${cr(v.a)} today by ${cr(Math.abs(pv-v.a))}`,pv>=v.a?"var(--ok)":"var(--bad)"],[one?"FD value at the end":"Lump sum in FD, at the end",cr(fdv),one?`vs ${cr(v.pr)} promised`:`instalments reinvested at ${v.fd}%: ${cr(xFV(v.fd/100,n,-inst,0,0))}`]],
+    ch:[[{pts:xs(0,16,0.5).map(q=>[q,pvAt(q/100)]),c:"var(--brass)",w:3,n:"PV of the promise at each discount rate"},{pts:[[0,v.a],[16,v.a]],c:"var(--ink)",dash:1,n:"Amount today"},{pts:[[v.q,pv]],c:"var(--info)",dots:1,n:"Your required rate"}],{yf:yM,label:"Present value of the promise by discount rate",xstep:2,xf:x=>x+"%",h:220,y0:0}],
+    sp:[`The curve crosses the amount today at the implied return, <b>${P2(irr)}</b>. Below that discount rate the promise is worth more; above it, less.`,one?`Excel: <b>=RATE(${n}, 0, -${nf(v.a)}, ${nf(v.pr)})</b> · <b>=PV(${v.q}%, ${n}, 0, -${nf(v.pr)})</b> = ${inr(pv)}`:`Excel: <b>=RATE(${n}, ${nf(inst)}, -${nf(v.a)})</b> · <b>=PV(${v.q}%, ${n}, -${nf(inst)})</b> = ${inr(pv)}`],
+    nt:irr<v.fd/100?`The promise yields less than the guaranteed ${v.fd}%: take the safe option.`:irr*100<v.q?`The promise beats the FD (${P2(irr)} against ${v.fd}%) but not your ${v.q}% required return for its risk. Only accept if the issuer, lock-in and liquidity risks are small.`:`At ${P2(irr)} the promise clears your ${v.q}% hurdle. Check the issuer's credit, the lock-in, the tax treatment and what happens on early exit.`+(one?"":" For a lottery-style annuity: a winner who could not resist spending a lump sum, or who has no investing skill, may be better off with the annuity's enforced discipline, even if the lump sum is worth more on paper."),cm:[]}}},
+ later:{tab:["§2.2.3 · TP1","Pay now or later","Tax deferral · 0% finance"],e:"§2.2.3 tax planning · TP1 cash back vs 0% financing",t:"Paying later is worth money; how much?",
+  f:[["tax","Tax you could defer (₹)",200000,"m"],["dy","Deferred by (years)",3,"p"],["car","Car price (₹)",800000,"m"],["cb","Cash back if you pay cash (₹)",2000,"m"],["mo","0% financing months",60,"p"],["o","What your money earns % a year",8,"p"]],
+  c:v=>{const o=v.o/100,pvT=v.tax/q_(o,v.dy),n=Math.max(1,Math.round(v.mo)),inst=v.car/n,pvF=inst*ann(o/12,n),ben=v.car-pvF,be=xRATE(n,-inst,v.car-v.cb,0,0)*12;
+   return{st:[["Deferring tax is worth",inr(v.tax-pvT),`PV of ${inr(v.tax)} in ${v.dy} years = ${inr(pvT)}`,"var(--ok)"],["0% financing is worth",inr(ben),`PV of ${n} × ${inr(inst)} = ${inr(pvF)}`,"var(--ok)"],["TP1 · better choice",ben>v.cb?"0% financing":"Cash back",`break-even: your money earns ${P2(be)}`]],
+    ch:[[{pts:xs(0,15,0.5).map(x=>[x,v.car-inst*ann(x/1200,n)]),c:"var(--brass)",w:3,n:"Value of 0% financing"},{pts:[[0,v.cb],[15,v.cb]],c:"var(--bad)",dash:1,n:"Cash back"},{pts:[[v.o,ben]],c:"var(--info)",dots:1,n:"Your rate"}],{yf:yM,label:"Value of 0% financing by your rate",xstep:3,xf:x=>x+"%",h:220,y0:0}],
+    sp:[`Tax: <b>=PV(${v.o}%, ${v.dy}, 0, -${nf(v.tax)})</b> = ${inr(pvT)}; invested meanwhile, the ₹${nf(v.tax)} grows to ${inr(v.tax*q_(o,v.dy))} before you pay.`,`Financing: <b>=PV(${v.o}%/12, ${n}, -${nf(inst,2)})</b> = ${inr(pvF)}; you keep ${inr(v.car)} invested and pay it out gradually.`],
+    nt:`${ben>v.cb?`With your money earning ${v.o}%, <b>0% financing</b> beats the ${inr(v.cb)} cash back by ${inr(ben-v.cb)}. A ₹2,000 cash back is tiny next to the value of 60 months of free credit, unless your money earns less than ${P2(be)}.`:`<b>Take the cash back</b>: it is worth more than free credit at a ${v.o}% return.`} Why a buyer with cash might still prefer 0%: liquidity, an emergency buffer, and keeping investments compounding. Watch for a higher sticker price or fees that quietly pay for the “free” loan. A deferred tax is still owed: defer only if the reinvestment is sound and the law allows it.`}}},
+ cover:{tab:["§2.2.4","Insurance need","Human life value"],e:"§2.2.4 risk management",t:"How much life cover? TVM instead of “10× income”",
+  f:[["inc","Annual income (₹)",1200000,"m"],["own","Spent on self %",25,"p"],["yrs","Years of earning left",25,"p"],["g","Income growth %",6,"p"],["d","Discount rate %",8,"p"],["liab","Loans outstanding (₹)",2000000,"m"],["have","Existing cover and investments (₹)",3000000,"m",null,1]],
+  c:v=>{const g=v.g/100,d=v.d/100,C0=v.inc*(1-v.own/100),pvg=(n,dd)=>Math.abs(dd-g)<1e-9?C0*n/(1+dd):C0*(1-Math.pow((1+g)/(1+dd),n))/(dd-g),hlv=pvg(v.yrs,d)+v.liab,gap=hlv-v.have;
+   return{st:[["Need: PV of income lost + loans",cr(hlv),`PV of ${inr(C0)} a year growing ${v.g}%, for ${v.yrs} years`,"var(--brass-ink)"],["Rule of thumb, 10 × income",cr(10*v.inc),`${hlv>10*v.inc?"under":"over"}states the need by ${cr(Math.abs(hlv-10*v.inc))}`],["Additional cover needed",gap>0?cr(gap):"None",`after ${cr(v.have)} already in place`,gap>0?"var(--bad)":"var(--ok)"]],
+    ch:[[{pts:xs(5,35,1).map(n=>[n,pvg(n,d)+v.liab]),c:"var(--brass)",w:3,n:"TVM need by years of earning left"},{pts:[[5,10*v.inc],[35,10*v.inc]],c:"var(--muted)",dash:1,n:"10 × income"},{pts:[[v.yrs,hlv]],c:"var(--info)",dots:1,n:"This client"}],{yf:yM,label:"Cover needed by years of earning left",xstep:5,h:220,y0:0}],
+    sp:[`Family's share of income = ${nf(v.inc)} × (1 − ${v.own}%) = <b>${nf(C0)}</b> in year 1`,`Growing annuity: C × [1 − ((1+g) ÷ (1+d))<sup>n</sup>] ÷ (d − g) = ${nf(C0)} × [1 − (${(1+g).toFixed(2)} ÷ ${(1+d).toFixed(2)})<sup>${v.yrs}</sup>] ÷ ${((d-g)*100).toFixed(2)}% = ${inr(pvg(v.yrs,d))}`],
+    nt:`A younger earner with a long career and growing income needs far more than 10× income; someone close to retirement may need less. The discount rate matters: the lower the return the family can earn safely, the larger the cover.`}}},
+ early:{tab:["MCQ 10 · TP5","Start early","Time in the exponent"],e:"MCQ 10 · TP5 · §2.1.4 the power of compounding",t:"Same rupee, same rate, different start",
+  f:[["amt","Invested once (₹)",10000,"m"],["r","Return % a year",8,"p"],["a1","Starts at age",22,"p"],["a2","Starts at age",40,"p"],["end","Withdraws at",60,"p"],["sip","Plus each year (₹, optional)",0,"m"]],
+  c:v=>{const r=v.r/100,f=a=>v.amt*q_(r,Math.max(0,v.end-a))+xFV(r,Math.max(0,v.end-a),-v.sip,0,0),A=f(v.a1),B=f(v.a2),dbl=Math.log(2)/Math.log(1+r),ys=xs(Math.min(v.a1,v.a2),v.end,1),g=(a0,a)=>a<a0?null:v.amt*q_(r,a-a0)+xFV(r,a-a0,-v.sip,0,0);
+   return{st:[[`Corpus, start at ${v.a1}`,inr(A),`${(Math.max(0,v.end-v.a1)/dbl).toFixed(1)} doublings`,"var(--brass-ink)"],[`Corpus, start at ${v.a2}`,inr(B),`${(Math.max(0,v.end-v.a2)/dbl).toFixed(1)} doublings`],["Ratio",(A/B).toFixed(2)+" : 1",v.sip?"with annual additions":`= (1 + ${v.r}%)^${Math.abs(v.a2-v.a1)}`]],
+    ch:[[{pts:ys.filter(a=>a>=v.a1).map(a=>[a,g(v.a1,a)]),c:"var(--brass)",w:3,n:"Starts at "+v.a1},{pts:ys.filter(a=>a>=v.a2).map(a=>[a,g(v.a2,a)]),c:"var(--info)",w:3,n:"Starts at "+v.a2}],{yf:yM,label:"Growth by age",xstep:5,h:220,y0:0}],
+    sp:[`<b>=FV(${v.r}%, ${v.end-v.a1}, ${v.sip?"-"+nf(v.sip):0}, -${nf(v.amt)})</b> = ${inr(A)} · <b>=FV(${v.r}%, ${v.end-v.a2}, ${v.sip?"-"+nf(v.sip):0}, -${nf(v.amt)})</b> = ${inr(B)}`,`Rule of 72: doubling every ${(72/v.r).toFixed(1)} years at ${v.r}% (exact ${dbl.toFixed(2)}).`],
+    nt:`The extra ${Math.abs(v.a2-v.a1)} years are worth more than any later top-up: they sit in the exponent. That is why MCQs 8 and 9 stress starting early.`}}},
+ fees:{tab:["TP7","Fee drag","Expense ratio"],e:"TP7 · the cost of a 1% fee",t:"How much of the final wealth does the fee consume?",
+  f:[["amt","Invested today (₹)",10000,"m"],["g","Gross return % a year",9,"p"],["fa","Scenario A expense ratio %",0.1,"p"],["fb","Scenario B expense ratio %",1.1,"p"],["y","Years (25 → 65)",40,"p"],["sip","Plus each year (₹, optional)",0,"m"]],
+  c:v=>{const ra=(v.g-v.fa)/100,rb=(v.g-v.fb)/100,f=(r,n)=>v.amt*q_(r,n)+xFV(r,n,-v.sip,0,0),A=f(ra,v.y),B=f(rb,v.y),ys=xs(0,v.y,1);
+   return{st:[["Low-cost fund (A)",inr(A),`net ${P2(ra)}`,"var(--ok)"],["Managed fund (B)",inr(B),`net ${P2(rb)}`],["The fee consumed",P2((A-B)/A,1),`${inr(A-B)} of final wealth`,"var(--bad)"]],
+    ch:[[{pts:ys.map(n=>[n,f(ra,n)]),c:"var(--ok)",w:3,n:"A · "+v.fa+"% fee"},{pts:ys.map(n=>[n,f(rb,n)]),c:"var(--bad)",w:3,n:"B · "+v.fb+"% fee"}],{yf:yM,label:"Growth with each fee",xstep:5,h:220,y0:0}],
+    sp:[`A: ${nf(v.amt)} × (1 + ${(ra*100).toFixed(2)}%)<sup>${v.y}</sup> = <b>${inr(A)}</b> · B: ${nf(v.amt)} × (1 + ${(rb*100).toFixed(2)}%)<sup>${v.y}</sup> = <b>${inr(B)}</b>`,`Share lost = 1 − (${(1+rb).toFixed(4)} ÷ ${(1+ra).toFixed(4)})<sup>${v.y}</sup> = ${P2(1-q_((1+rb)/(1+ra),v.y),1)}`],
+    nt:`A 1-point fee looks small each year but compounds: over ${v.y} years it takes about ${P2((A-B)/A,0)} of the final corpus. A higher fee is worth paying only if the manager reliably adds more than the fee after costs.`}}},
+ house:{tab:["TP4","House or stocks","Buy vs rent & invest"],e:"TP4 · inheritance of ₹30 lakh",t:"Buy a house in cash, or invest and rent?",
+  f:[["amt","Inheritance (₹)",3000000,"m"],["hg","House appreciation %",4,"p"],["sr","Stock return % (before inflation)",10,"p"],["rent","Rent a month, year 1 (₹)",15000,"m"],["rg","Rent increase % a year",2,"p"],["y","Years",30,"p"]],
+  c:v=>{const n=Math.max(1,Math.round(v.y)),h=k=>v.amt*q_(v.hg/100,k),s=k=>v.amt*q_(v.sr/100,k),rent=k=>{let a=0,b=0;for(let t=0;t<k;t++){const x=v.rent*12*q_(v.rg/100,t);a+=x;b+=x*q_(v.sr/100,k-t)}return[a,b]},[rn,rf]=rent(n),ys=xs(0,n,1);
+   return{st:[["House after "+n+" years",cr(h(n)),`at ${v.hg}% a year`],["Stocks − rent (nominal)",cr(s(n)-rn),`${cr(s(n))} − ${cr(rn)} rent paid`,"var(--ok)"],["Stocks − rent (compounded)",cr(s(n)-rf),`rent's forgone growth: ${cr(rf)}`,s(n)-rf>h(n)?"var(--ok)":"var(--bad)"]],
+    ch:[[{pts:ys.map(k=>[k,h(k)]),c:"var(--brass)",w:3,n:"House value"},{pts:ys.map(k=>[k,s(k)-rent(k)[1]]),c:"var(--info)",w:3,n:"Stocks minus compounded rent"},{pts:ys.map(k=>[k,s(k)-rent(k)[0]]),c:"var(--ok)",dash:1,n:"Stocks minus rent paid"}],{yf:yM,label:"Wealth under each option",xstep:5,h:230}],
+    sp:[`House: <b>=FV(${v.hg}%, ${n}, 0, -${nf(v.amt)})</b> = ${inr(h(n))} · Stocks: <b>=FV(${v.sr}%, ${n}, 0, -${nf(v.amt)})</b> = ${inr(s(n))}`,`Rent: ${nf(v.rent*12)} in year 1 rising ${v.rg}%, paid at the start of each year: ${inr(rn)} in total, or ${inr(rf)} if each year's rent is grown at ${v.sr}% to year ${n}.`],
+    nt:`${s(n)-rf>h(n)?"On both readings of the hint, investing and renting leaves more wealth":"Investing wins only if rent is not compounded"}. Before deciding, add the owner's maintenance, property tax and transaction costs, the renter's security and moving risk, equity volatility (10% is not guaranteed), and taxes on gains.`,cm:["tpq"]}}}
+};
+const DD=mountLab("#dd-tabs","#dd-body",DECIDE,"decide");
+
+/* ================= LOADERS ================= */
+LOADERS.decide=k=>{({tp1:()=>DD.set("later","_"),tp2:()=>DD.set("offer","lot"),tp4:()=>DD.set("house","_"),tp7:()=>DD.set("fees","_")}[k]||(()=>{}))()};
+LOADERS.tvm=k=>{if(TVP[k])loadTV(k)};
+LOADERS.rates=k=>{if(k==="tp5"){Object.assign(RU,{r:7.2,a:25,e:65});store.set("ru",RU);putIn(RUM,RU);calcRU();setRT("rules")}};
+/* ================= PRACTICE ================= */
+function renderMCQ(){
+  $("#mcqs").innerHTML=MCQ.map((m,i)=>{const st=mcqState[i];return `<div class="card mcq"><div class="q"><span class="mono" style="color:var(--brass-ink)">Q${i+1}.</span> ${m[0]}</div><div class="opts">${m[1].map((o,j)=>{let cls="";if(st){if(j===m[2])cls="right";else if(j===st.pick)cls="wrong"}return `<button class="opt ${cls}" data-q="${i}" data-o="${j}" ${st?"disabled":""}><span class="l">${"abcd"[j]}</span><span>${o}</span></button>`}).join("")}</div>${st?`<p class="expl">${st.ok?"Correct.":"Answer: ("+"abcd"[m[2]]+")."} ${m[3]}</p>`:""}</div>`}).join("");
+  const right=Object.values(mcqState).filter(v=>v.ok).length;$("#mcq-score").textContent=right+" / "+MCQ.length;
+  $("#strip").innerHTML=MCQ.map((_,i)=>`<i class="${mcqState[i]?(mcqState[i].ok?"r":"w"):""}"></i>`).join("");updateProgress()}
+$("#mcqs").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;mcqState[i]={pick:j,ok:j===MCQ[i][2]};store.set("mcq",mcqState);renderMCQ()});
+$("#mcq-reset").onclick=()=>{mcqState={};store.set("mcq",mcqState);renderMCQ()};
+renderMCQ();
+let tpqAns=store.get("tpq",{});
+$("#tpq").innerHTML=TPQ.map((t,i)=>`<div class="card" style="display:grid;gap:10px"><p><span class="mono" style="color:var(--brass-ink)">TP${i+1}.</span> ${t[0]}</p><textarea id="tpq-${i}" placeholder="Your answer…">${esc(tpqAns[i]||"")}</textarea><div class="sec-actions"><button class="btn sm primary" data-fb="${i}">Get AI feedback</button><button class="btn sm ghost" data-hint="${i}">Hint</button></div><p class="expl" id="tpq-h-${i}" hidden>${t[1]}</p></div>`).join("");
+$("#tpq").addEventListener("input",e=>{const m=e.target.id.match(/^tpq-(\d+)$/);if(m){tpqAns[m[1]]=e.target.value;store.set("tpq",tpqAns)}});
+$("#tpq").addEventListener("click",e=>{const h=e.target.closest("[data-hint]");if(h){const p=$("#tpq-h-"+h.dataset.hint);p.hidden=!p.hidden;return}
+  const f=e.target.closest("[data-fb]");if(f){const i=+f.dataset.fb,a=$("#tpq-"+i).value.trim();
+   ask(a?`Give feedback on my answer to this chapter question. Score it out of 10, say what is strong, what is missing (link to the chapter's TVM concepts (compounding, discounting, annuities, effective and real rates), citing sections, and check any calculation), and show a model answer outline.\n\nQuestion: ${TPQ[i][0]}\n\nMy answer: ${a}`:`Help me think through this question step by step without giving the full answer away: ${TPQ[i][0]}`)}});
+
+/* ================= AI LAYER ================= */
+let sample=null,aiState="pending";
+function setAI(s){aiState=s;$("#aiDot").className="dot"+(s==="on"?" on":s==="off"?" off":"");
+  $("#aiTxt").textContent=s==="on"?"AI tutor ready":s==="off"?"AI unavailable here · chapter-search mode":"Connecting AI tutor…"}
+(async()=>{try{if(window.claude&&window.claude.use){sample=await window.claude.use("sample")}}catch(e){sample=null}setAI(sample?"on":"off")})();
+setTimeout(()=>{if(aiState==="pending")setAI("off")},12000);
+const errCopy=c=>({not_granted:"The AI tutor wasn't allowed for this page. Chapter-search answers are shown instead.",rate_limited:"The AI tutor is busy. Wait a moment, then ask again.",cancelled:"Stopped."}[c]||"The AI tutor couldn't answer just now. Here is what the chapter says instead.");
+const MODES={explain:"Explain clearly, using the chapter's own cases (Ashwin's FD and SIP, Yugam's car loans, Manan, Rahul and Anjali's home goal, Aamir's retirement) where relevant, and work any numbers step by step, giving the Excel formula (FV, PV, PMT, RATE, NPER) as well.",socratic:"Teach Socratically: give a small hint, then ask the student one guiding question at a time instead of giving the full answer straight away.",simple:"Explain for a complete beginner, in plain everyday language, avoiding jargon or defining it.",exam:"Answer exam-style: crisp numbered points, key terms in bold, under 150 words."};
+const RULES=()=>`You are the AI Learning Companion for Chapter 2, "Tools and Techniques in Wealth Management", of the book "Wealth Management and Financial Planning Analytics". You tutor students and practising wealth managers.
+Rules:
+- Ground every answer in the CHAPTER NOTES below and name the section you draw on (e.g. "§2.3.4").
+- If a question goes beyond the chapter, say so briefly, then give careful general guidance labelled "Beyond the chapter".
+- Use ₹ and Indian digit grouping for any figures.
+- Keep answers focused (about 200 words unless asked for more). Use plain Markdown: **bold**, bullet lists, numbered lists. No tables, no headings.
+- This is education, not personalised financial advice.
+- Teaching style: ${MODES[$("input[name=mode]:checked").value]}
+
+CHAPTER NOTES:
+${KNOW}`;
+function md(t){
+  const lines=esc(t).split("\n");let out="",list=null;
+  const inline=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,"$1<i>$2</i>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/^#{1,4}\s*/,"");
+  const close=()=>{if(list){out+=`</${list}>`;list=null}};
+  for(const l of lines){let m;
+    if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=="ul"){close();out+="<ul>";list="ul"}out+=`<li>${inline(m[1])}</li>`}
+    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();out+="<ol>";list="ol"}out+=`<li>${inline(m[1])}</li>`}
+    else if(l.trim()===""){close()}
+    else{close();out+=`<p>${inline(l)}</p>`}}
+  close();return out}
+function search(q){const words=q.toLowerCase().match(/[a-z₹0-9]{3,}/g)||[];const stop=new Set(["what","the","and","how","does","for","with","this","that","why","are","explain","about","chapter","from","which","when","should","can","you","me","my","is"]);
+  const ws=words.filter(w=>!stop.has(w));if(!ws.length)return[];
+  return CHUNKS.map(c=>{const t=c.t.toLowerCase(),tt=c.sec.title.toLowerCase();let s=0;ws.forEach(w=>{if(t.includes(w))s+=1;if(tt.includes(w))s+=2});return{...c,s}}).filter(c=>c.s>0).sort((a,b)=>b.s-a.s).slice(0,3)}
+function searchAnswer(q,note){const r=search(q);
+  return (note?`<p class="src">${esc(note)}</p>`:"")+(r.length?`<p><b>From the chapter:</b></p>`+r.map(c=>`<p>${esc(c.t)}<br><span class="src">§${c.sec.num} ${esc(c.sec.title)} · <a href="#learn" data-jump="${c.sec.id}">open section</a></span></p>`).join(""):`<p>I couldn't find that in Chapter 2. Try terms like “inflation”, “effective”, “flat rate”, “annuity”, “discount” or “Excel”.</p>`)}
+let turns=store.get("turns",[]),ctl=null,busy=false;
+const log=$("#log");
+function bubble(role,html){const d=document.createElement("div");d.className="msg "+role;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function renderLog(){log.innerHTML="";bubble("sys",`<p><b>Welcome.</b> I'm your Chapter 2 tutor. Ask about any TVM concept, an interest rate, an annuity or an Excel function, check a calculation, describe a client's goal, or pick a suggestion. Use the <b>Explain</b> buttons in the chapter to send a section here.</p>`);
+  turns.forEach(t=>bubble(t.role==="user"?"me":"ai",t.role==="user"?`<p>${esc(t.content).replace(/\n/g,"<br>")}</p>`:md(t.content)))}
+renderLog();
+const SUGG=["Why is a rupee today worth more than a rupee tomorrow?","Explain Fisher's equation with an example","Why does a 14.5% flat rate cost about 24%?","When should I use type 0 or type 1 in Excel?","Walk me through Aamir's retirement calculation","Is Fortune Bank's loan really cheaper than Trust Bank's?","How accurate are the Rules of 72 and 69?","Quiz me on annuities"];
+$("#suggest").innerHTML=SUGG.map(s=>`<button class="chip">${s}</button>`).join("");
+$("#suggest").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)ask(c.textContent)});
+function ask(q){go("tutor");$("#q").value=q;send()}
+async function send(){
+  const q=$("#q").value.trim();if(!q||busy)return;$("#q").value="";
+  bubble("me",`<p>${esc(q).replace(/\n/g,"<br>")}</p>`);
+  if(!sample){bubble("ai",searchAnswer(q,"AI tutor isn't available in this view, so here are the closest passages from the chapter."));return}
+  busy=true;$("#send").disabled=true;$("#stop").hidden=false;
+  const b=bubble("ai",`<span class="thinking"><i></i><i></i><i></i></span>`);
+  const hist=turns.slice(-8);
+  const input=[{role:"user",content:RULES()+"\n\n---\nStudent: "+(hist.length?hist[0].content:q)},...hist.slice(1)];
+  if(hist.length)input.push({role:"user",content:q});
+  ctl=new AbortController();
+  try{
+    const {text}=await sample(input,{cache:false,signal:ctl.signal,onText:({text})=>{b.innerHTML=md(text);log.scrollTop=log.scrollHeight}});
+    b.innerHTML=md(text);
+    turns.push({role:"user",content:q},{role:"assistant",content:text});turns=turns.slice(-12);
+    if(turns[0]&&turns[0].role!=="user")turns.shift();
+    store.set("turns",turns);
+  }catch(e){
+    if(e&&e.code==="cancelled"&&e.text){b.innerHTML=md(e.text)+`<p class="src">Stopped.</p>`}
+    else{b.innerHTML=searchAnswer(q,errCopy(e&&e.code))}
+    if(e&&e.code==="not_granted"){sample=null;setAI("off")}
+  }finally{busy=false;$("#send").disabled=false;$("#stop").hidden=true}
+}
+$("#composer").addEventListener("submit",e=>{e.preventDefault();send()});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("#stop").onclick=()=>ctl&&ctl.abort();
+$("#clear").onclick=()=>{turns=[];store.set("turns",turns);renderLog()};
+async function aiQuiz(sec){
+  const box=$("#ai-quiz");
+  if(!sample){box.innerHTML=`<div class="card"><p>AI-generated questions need the AI tutor, which isn't available in this view. The chapter MCQs below still work.</p></div>`;return}
+  box.innerHTML=`<div class="card"><span class="thinking"><i></i><i></i><i></i></span> Writing a fresh question${sec?` on §${sec.num} ${esc(sec.title)}`:""}…</div>`;
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+  try{
+    const focus=sec?`Focus on section ${sec.num} "${sec.title}".`:"Pick any concept from the chapter, preferably an applied client scenario.";
+    const seed=Math.random().toString(36).slice(2,7);
+    const q=await sample.json(`Write ONE new multiple-choice question testing understanding of the chapter notes below. ${focus} Prefer applied scenarios about Indian families, including short TVM calculations. It must differ from the chapter's own MCQs. Variation seed: ${seed}.
+Return JSON only: {"question": string, "options": [4 strings], "answer": index 0-3, "explanation": string under 60 words citing the section number}.
+
+CHAPTER NOTES:
+${KNOW}`,{cache:false,modelTier:"quick"});
+    if(!q||!Array.isArray(q.options)||q.options.length<2)throw{code:"bad"};
+    box.innerHTML=`<div class="card mcq" style="border-color:var(--brass)"><span class="tag" style="justify-self:start">AI-generated${sec?" · §"+esc(sec.num):""}</span><div class="q">${esc(q.question)}</div><div class="opts">${q.options.map((o,j)=>`<button class="opt" data-ai="${j}"><span class="l">${"abcd"[j]}</span><span>${esc(o)}</span></button>`).join("")}</div><p class="expl" hidden id="ai-ex">${esc(q.explanation||"")}</p><div class="sec-actions"><button class="btn sm" id="ai-next">Another question</button></div></div>`;
+    $$("[data-ai]",box).forEach(b=>b.onclick=()=>{$$("[data-ai]",box).forEach((x,j)=>{x.disabled=true;if(j===+q.answer)x.classList.add("right");else if(x===b)x.classList.add("wrong")});$("#ai-ex").hidden=false});
+    $("#ai-next").onclick=()=>aiQuiz(sec);
+  }catch(e){box.innerHTML=`<div class="card"><p>${e&&e.code==="rate_limited"?"The AI is busy. Try again in a moment.":"Couldn't generate a question just now."} The chapter MCQs below are ready.</p></div>`;if(e&&e.code==="not_granted"){sample=null;setAI("off")}}
+}
+$("#mcq-new").onclick=()=>aiQuiz(null);
+
+/* ================= ROUTER ================= */
+const VIEWS=["overview","learn","rates","tvm","cases","decide","practice","tutor"];
+function go(v){if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);show(v)}
+function show(v){if(!VIEWS.includes(v))v="overview";
+  VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);
+  $$("#navLinks a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $(`#navLinks a[data-v="${v}"]`)?.scrollIntoView({block:"nearest",inline:"center"});
+  if(TOOLS.includes(v)){visited.add(v);store.set("visited",[...visited])}
+  updateProgress();
+  const navTop=$(".nav").getBoundingClientRect().top+scrollY;if(scrollY>navTop)scrollTo({top:navTop});
+  if(v==="tutor")setTimeout(()=>log.scrollTop=log.scrollHeight,0)}
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||"overview");
+
+/* ================= GUILLOCHÉ ================= */
+const cv=$("#guilloche"),cx=cv.getContext("2d");let W=0,H=0,ph=0;
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function rose(x0,y0,R,r,d,col,lw,a,rot){cx.beginPath();const end=Math.PI*2*r/gcd(R,r)+0.01;for(let t=0;t<=end;t+=0.012){const x=(R-r)*Math.cos(t)+d*Math.cos((R-r)/r*t+rot),y=(R-r)*Math.sin(t)-d*Math.sin((R-r)/r*t+rot);t===0?cx.moveTo(x0+x*a,y0+y*a):cx.lineTo(x0+x*a,y0+y*a)}cx.strokeStyle=col;cx.lineWidth=lw;cx.stroke()}
+function draw(){cx.clearRect(0,0,W,H);const x0=W*(W<760?0.82:0.66),y0=H*0.5,s=Math.min(W,H*1.6)/520;
+  rose(x0,y0,98,34,62,"rgba(226,183,98,.28)",1,s*1.25,ph);
+  rose(x0,y0,90,22,56,"rgba(160,210,185,.18)",1,s*1.25,-ph*1.3);
+  rose(x0,y0,80,26,70,"rgba(226,183,98,.14)",.8,s*1.6,ph*.7);
+  for(let k=0;k<5;k++){cx.beginPath();for(let x=0;x<=W;x+=4){const y=H-18-k*7+Math.sin(x/38+ph*2+k)*4*Math.sin(x/170+k);x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.strokeStyle=`rgba(226,183,98,${.08+k*.025})`;cx.lineWidth=.8;cx.stroke()}}
+function loop(){ph+=0.0016;draw();if(!document.hidden)requestAnimationFrame(loop)}
+size();draw();addEventListener("resize",()=>{size();draw()});
+if(!still){requestAnimationFrame(loop);document.addEventListener("visibilitychange",()=>{if(!document.hidden)requestAnimationFrame(loop)})}
+updateProgress();
+})();
+</script>
+
